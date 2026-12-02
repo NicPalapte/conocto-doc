@@ -21,7 +21,8 @@
 
 - **Hook `sperrzeit.sh`** (vor jedem Bash-Befehl): blockt in der Sperrzeit Commit, Push, Merge,
   neue Branches, Tags und schreibende GitHub-Aufrufe, auch in zusammengesetzten Befehlen.
-  Lesen bleibt immer erlaubt. Keine Abschaltung; die Testuhr wirkt nur, wenn `test_hooks.sh`
+  Erlaubt bleiben Lesen und lokale Schritte ohne neuen Commit (`add`, `reset`, `restore`,
+  `config`), weil sie keine Spur in der Historie hinterlassen. Keine Abschaltung; die Testuhr wirkt nur, wenn `test_hooks.sh`
   den Hook mit `--testuhr` aufruft.
 - **Hook `bot-dateien.sh`** (vor Edit/Write): blockt `CHANGELOG.md`,
   `docs/decisions/README.md`, `frontend/package-lock.json` und Änderungen der Versionsnummer.
