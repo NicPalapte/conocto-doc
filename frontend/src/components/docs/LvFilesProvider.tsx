@@ -188,6 +188,30 @@ export function LvFilesProvider({ children }: { children: ReactNode }) {
         );
       }
       if (pdfs.length > 0) void openFiles(pdfs);
+      if (gaeb.length > 0) {
+        await enqueue(async () => {
+          const { sources, lv } = latest.current;
+          // Ohne Bytes des offenen LV (Test ohne Datei) lässt sich nichts dazurechnen.
+          if (lv === null || sources.length === 0) return;
+          const keys = nextKeys(
+            sources.map((source) => source.key),
+            gaeb.length,
+          );
+          const added: LvSource[] = [];
+          for (const [i, file] of gaeb.entries()) {
+            try {
+              added.push({ key: keys[i], fileName: file.name, bytes: await readLvFile(file) });
+            } catch (cause) {
+              notice(cause instanceof LVLoadError ? cause.message : UNEXPECTED_FAILURE);
+            }
+          }
+          if (added.length === 0) return;
+          const result = await rebuild([...sources, ...added]);
+          if (result !== null && result.sources.length > sources.length)
+            countEvent('lv-hinzugefuegt');
+        });
+      }
+      // Nach den GAEB-Dateien: eine Prüfung für ein LV aus derselben Auswahl passt dann schon.
       // Mehrere Prüfungen: die zuletzt gewählte gilt.
       for (const file of kern) {
         const session = latest.current.session;
@@ -201,7 +225,7 @@ export function LvFilesProvider({ children }: { children: ReactNode }) {
           continue;
         }
         // Inzwischen ein anderes Projekt geöffnet: die Prüfung gehört nicht dazu.
-        if (latest.current.session !== session) return;
+        if (latest.current.session !== session) break;
         const lvIds = (latest.current.lv?.files ?? []).flatMap((lv) =>
           lv.fileId === null ? [] : [lv.fileId],
         );
@@ -212,32 +236,11 @@ export function LvFilesProvider({ children }: { children: ReactNode }) {
         setKern(read);
         const open = openDocs.current.filter((doc) => read.docs.has(doc.id)).length;
         notice(
-          `Prüfung aus Conocto:core geladen: ${read.gueltig} gültig, ${read.verworfen} ` +
-            `verworfen, passt zu ${open} von ${read.docs.size} PDFs. Gilt bis zum Schließen des LV.`,
+          `Prüfung aus Conocto:core geladen: ${read.gueltig} gültig, ` +
+            `${read.verworfen} verworfen, passt zu ${open} von ${read.docs.size} PDFs. ` +
+            'Gilt bis zum Schließen des LV.',
         );
       }
-      if (gaeb.length === 0) return;
-      await enqueue(async () => {
-        const { sources, lv } = latest.current;
-        // Ohne Bytes des offenen LV (Test ohne Datei) lässt sich nichts dazurechnen.
-        if (lv === null || sources.length === 0) return;
-        const keys = nextKeys(
-          sources.map((source) => source.key),
-          gaeb.length,
-        );
-        const added: LvSource[] = [];
-        for (const [i, file] of gaeb.entries()) {
-          try {
-            added.push({ key: keys[i], fileName: file.name, bytes: await readLvFile(file) });
-          } catch (cause) {
-            notice(cause instanceof LVLoadError ? cause.message : UNEXPECTED_FAILURE);
-          }
-        }
-        if (added.length === 0) return;
-        const result = await rebuild([...sources, ...added]);
-        if (result !== null && result.sources.length > sources.length)
-          countEvent('lv-hinzugefuegt');
-      });
     },
     [enqueue, notice, openFiles, rebuild, setKern],
   );

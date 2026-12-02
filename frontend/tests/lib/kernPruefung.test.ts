@@ -55,8 +55,11 @@ describe('readKernPruefung', () => {
 
   it('lehnt fremde und kaputte Dateien mit Meldung ab', () => {
     expect(() => readKernPruefung('{')).toThrow(KernFileError);
-    expect(() => readKernPruefung('{"art":"conocto-arbeitsstand"}')).toThrow(
+    expect(() => readKernPruefung('{"schema":"conocto-graph-v2"}')).toThrow(
       'keine Prüfung aus Conocto:core',
+    );
+    expect(() => readKernPruefung('{"art":"conocto-arbeitsstand","version":5}')).toThrow(
+      'Arbeitsstand laden',
     );
   });
 

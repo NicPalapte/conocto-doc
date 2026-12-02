@@ -50,6 +50,11 @@ export function readKernPruefung(text: string): KernPruefung {
   } catch {
     throw new KernFileError('Die Datei ist kein gültiges JSON.');
   }
+  if (isRecord(data) && data.art === 'conocto-arbeitsstand') {
+    throw new KernFileError(
+      'Das ist ein Arbeitsstand. Bitte über „Arbeitsstand laden…“ im Logo-Menü öffnen.',
+    );
+  }
   if (!isRecord(data) || data.schema !== KERN_SCHEMA) {
     throw new KernFileError('Die Datei ist keine Prüfung aus Conocto:core.');
   }

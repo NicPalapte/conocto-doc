@@ -529,8 +529,12 @@ export function DocumentsProvider({ children }: { children: ReactNode }) {
     for (let i = 0; i < index.size; i++) out.set(index.nodes[i].id, index.positions[i].hashes.id);
     return out;
   }, [index]);
+  // LV der Prüfung geschlossen (Entscheidung 0110): die Prüfung gilt nicht mehr.
+  const lvIds = (lv?.files ?? []).flatMap((file) => (file.fileId === null ? [] : [file.fileId]));
+  const kernFits = kern?.lv == null || lvIds.length === 0 || lvIds.includes(kern.lv);
+  const activeKern = kernFits ? kern : null;
   const raw = wanted && suggested.index === suggestIndex ? suggested.byDoc : NO_SUGGESTIONS;
-  const suggestions = useMemo(() => applyKern(raw, kern, hashOf), [raw, kern, hashOf]);
+  const suggestions = useMemo(() => applyKern(raw, activeKern, hashOf), [raw, activeKern, hashOf]);
 
   const documents = annotations.documents;
   const kindOf = useCallback(
@@ -564,7 +568,7 @@ export function DocumentsProvider({ children }: { children: ReactNode }) {
       hitNonce,
       pageText,
       suggestions,
-      kern,
+      kern: activeKern,
       setKern,
       suggest,
       setSuggest,
@@ -599,7 +603,7 @@ export function DocumentsProvider({ children }: { children: ReactNode }) {
       hitNonce,
       pageText,
       suggestions,
-      kern,
+      activeKern,
       suggest,
       setSuggest,
       offered,

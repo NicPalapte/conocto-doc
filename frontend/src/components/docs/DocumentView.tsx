@@ -216,11 +216,21 @@ function OpenDocument({ doc, ownWindow }: { doc: OpenedPdf; ownWindow: boolean }
   // Notiz an einer Stelle (Entscheidung 0111).
   const [noting, setNoting] = useState<{ spot: DocSpot; left: number; top: number } | null>(null);
   const [naming, setNaming] = useState<{ left: number; top: number } | null>(null);
-  const [offer, setOffer] = useState<{
+  const [chosenOffer, setOffer] = useState<{
     suggestion: DocSuggestion;
     left: number;
     top: number;
   } | null>(null);
+  // Neue Vorschläge (z. B. Prüfung aus Conocto:core geladen): die Leiste zeigt den neuen
+  // Stand ihres Vorschlags; gibt es ihn nicht mehr, ist sie zu.
+  const offer = useMemo(() => {
+    if (chosenOffer === null) return null;
+    const now = (suggestions.get(doc.id) ?? []).find((item) =>
+      sameSuggestion(item, chosenOffer.suggestion),
+    );
+    if (now === undefined) return null;
+    return now === chosenOffer.suggestion ? chosenOffer : { ...chosenOffer, suggestion: now };
+  }, [chosenOffer, suggestions, doc.id]);
   // Die Positionskarte markiert, was zum offenen Vorschlag passt (Entscheidung 0108).
   const offered = offer?.suggestion ?? null;
   useEffect(() => {
