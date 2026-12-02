@@ -1,4 +1,4 @@
-# NEU – Claude hält Sperrzeit und Bot-Regeln technisch ein
+# DOC-0123 – Claude hält Sperrzeit und Bot-Regeln technisch ein
 
 - **Status:** vorgeschlagen
 - **Datum:** 2026-12-02
