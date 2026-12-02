@@ -29,7 +29,9 @@
   Er nennt den erlaubten Weg. Doc-eigene Pfade stehen in `.claude/hooks/bot-dateien.repo`.
 - **Skill `entscheidung-anlegen`:** legt `docs/decisions/neu-<titel>.md` richtig an.
 - **context7** (`.mcp.json`): aktuelle Doku zu Bibliotheken. Sendet nur Bibliotheksnamen und
-  Suchbegriffe, nie Inhalte aus LVs oder Projekttexten. Kein API-Schlüssel im Repo.
+  Suchbegriffe, nie Inhalte aus LVs oder Projekttexten. Kein API-Schlüssel im Repo. Nur für
+  die Entwicklung am Rechner; die Agenten in den Workflows dürfen context7 nicht nutzen
+  (`--allowedTools` in `claude-review.yml`).
 - Die acht alten Befehle und `settings.local.json` sind gelöscht; Git hält die Historie.
   `settings.local.json` steht in `.gitignore`.
 
@@ -45,6 +47,9 @@
 - Will ein Agent tagsüber committen, stoppt der Hook mit einem Hinweis auf die Nachtschicht.
 - Schreibwege über Bash (z. B. `sed` auf `CHANGELOG.md`) fängt der Hook nicht ab; dort gilt
   weiter die Regel in `CLAUDE.md`. Die CI-Prüfung `entscheidungen.py pruefen` bleibt.
+- Ausnahme: In GitHub Actions (z. B. Review-Agent) greift die Sperre nicht; Bot-Läufe sind
+  nicht Arbeit des Owners. Der Hook erkennt das an mehreren Merkmalen des Runners, eine einzelne
+  Variable reicht nicht.
 - Grenze: Der Hook prüft nur den Befehl selbst. Werkzeuge und Skripte, die Git selbst aufrufen
   (`npm version`, `make`, `bash skript.sh`, `python3` mit `subprocess`), erkennt er nicht; dort
   gilt die Regel in `CLAUDE.md`.
