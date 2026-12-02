@@ -107,7 +107,6 @@ bubble/
 │   └── setup/                    # Einmalige Handgriffe für den Repo-Owner
 ├── .github/workflows/
 │   ├── ci.yml                    # Lint, Format, Typecheck, Test, Build bei jedem PR
-│   ├── claude-review.yml         # KI-Review je PR, gedeckelt auf 3 automatische Läufe
 │   ├── pr-preview.yml            # Preview-App je PR
 │   ├── deploy-pages.yml          # Release v… → gh-pages → doc.conocto.app
 │   └── entscheidungen.yml        # nach Merge: Nummer, Version, Changelog (Bot)
@@ -193,20 +192,14 @@ Browser nicht.
 
 ## Automatisches Code-Review
 
-Jeder Pull Request wird von einem KI-Agenten Zeile für Zeile gelesen; gefundene Probleme
-landen als Kommentar an der betroffenen Codestelle
-([`claude-review.yml`](../.github/workflows/claude-review.yml)).
+Die Claude-Sitzung, die den Pull Request öffnet, prüft ihn mit `/code-review --comment`
+(Plugin code-review). Die Funde stehen als Kommentar an der betroffenen Codestelle; die
+Sitzung behebt sie und antwortet auf jeden Fund. Höchstens 3 Runden je PR.
 
 - Maßstab ist [`.claude/CLAUDE.md`](../.claude/CLAUDE.md)
-- Höchstens **3 automatische Reviews pro PR**, danach auf Zuruf per Kommentar
-  `@claude review`
-- Der Agent darf nur lesen und kommentieren — kein Code, kein Push, kein Merge
-- Modellwahl automatisch: kleine, unkritische Änderungen günstig, größere und alles an
-  Parser, Klassifizierung oder Workflows mit dem starken Modell
+- Es gibt keinen zweiten Reviewer in der CI.
 
-Einrichtung (Secret `CLAUDE_CODE_OAUTH_TOKEN`) und Notbremse:
-[`docs/setup/ci-und-agenten.md`](setup/ci-und-agenten.md) ·
-Begründung: [`docs/decisions/0001-pr-review-agent.md`](decisions/0001-pr-review-agent.md)
+Begründung: [`0124`](decisions/0124-review-aus-der-sitzung.md)
 
 ---
 

@@ -221,7 +221,8 @@ Jede Zeile: Funktion – bindende Regel – Entscheidung. Details in der Entsche
 
 ## Automatik (nicht ohne Rückfrage ändern)
 - `ci.yml` – Lint, Format, Typecheck, Test, Build je PR.
-- `claude-review.yml` – Review-Agent, max. 3 Läufe je PR; misst an dieser Datei.
+- Kein Review-Agent in der CI. Review je PR nur über `/code-review --comment` aus der
+  Claude-Sitzung; Funde stehen als Kommentar im PR (`0124`).
 - `pr-preview.yml` – Preview unter `pr-preview/pr-<nr>/`, nur auf Kommentar `/preview`.
 - `deploy-pages.yml` – Tag `v*` ⇒ `gh-pages` = conocto.app (Beta); `main` ⇒ Cloudflare Pages
   (Arbeitsversion, 0112).
