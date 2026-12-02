@@ -1,0 +1,2 @@
+# Doc: die Lockdatei liegt in frontend/, nicht in der Repo-Wurzel.
+frontend/package-lock.json|nur über npm install erzeugen; die Version setzt der Bot nach dem Merge.

@@ -28,3 +28,6 @@ tempCodeRunnerFile*
 # Python
 __pycache__/
 *.pyc
+
+# Claude Code: persönliche Einstellungen je Rechner
+.claude/settings.local.json
