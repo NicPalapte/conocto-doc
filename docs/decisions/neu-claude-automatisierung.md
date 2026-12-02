@@ -1,6 +1,6 @@
 # NEU – Claude hält Sperrzeit und Bot-Regeln technisch ein
 
-- **Status:** akzeptiert
+- **Status:** vorgeschlagen
 - **Datum:** 2026-12-02
 - **Betrifft:** `.claude/settings.json`, `.claude/hooks/` (`sperrzeit.sh`, `bot-dateien.sh`,
   `test_hooks.sh`), `.claude/skills/entscheidung-anlegen/`, `.mcp.json`, `.claude/CLAUDE.md`,
@@ -44,6 +44,8 @@
 - Will ein Agent tagsüber committen, stoppt der Hook mit einem Hinweis auf die Nachtschicht.
 - Schreibwege über Bash (z. B. `sed` auf `CHANGELOG.md`) fängt der Hook nicht ab; dort gilt
   weiter die Regel in `CLAUDE.md`. Die CI-Prüfung `entscheidungen.py pruefen` bleibt.
-- Grenze: Werkzeuge, die selbst committen (z. B. `npm version`), erkennt der Hook nicht.
+- Grenze: Der Hook prüft nur den Befehl selbst. Werkzeuge und Skripte, die Git selbst aufrufen
+  (`npm version`, `make`, `bash skript.sh`, `python3` mit `subprocess`), erkennt er nicht; dort
+  gilt die Regel in `CLAUDE.md`.
 - Nichts für den Owner zu tun. Wer context7 viel nutzt, kann sich einen eigenen Schlüssel holen
   und ihn lokal eintragen, nicht im Repo.
