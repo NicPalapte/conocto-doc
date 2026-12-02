@@ -190,6 +190,9 @@ Jede Zeile: Funktion – bindende Regel – Entscheidung. Details in der Entsche
   tree · viewer · graph · relate · check · frontend`.
 
 ## Dokumentation
+- Technisches Produkthandbuch (https://claude.ai/artifact/Ub54cG5X78j6rabBzSGnv8) ist führend:
+  neue Entscheidung vorab dagegen prüfen; ändert sie etwas, Handbuch im selben Zug anpassen und
+  Owner informieren.
 - Weichenstellung ⇒ `docs/decisions/neu-<titel>.md` mit `# NEU – Titel`, Verweise im selben PR
   als `neu-<titel>`. Verboten: Nummer vergeben, Zeile in der Übersicht ergänzen – macht
   `.github/workflows/entscheidungen.yml` nach dem Merge (0113). Fremde Repos mit Präfix
