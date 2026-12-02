@@ -22,8 +22,10 @@
 - **Hook `sperrzeit.sh`** (vor jedem Bash-Befehl): blockt in der Sperrzeit Commit, Push, Merge,
   neue Branches, Tags und schreibende GitHub-Aufrufe, auch in zusammengesetzten Befehlen.
   Erlaubt bleiben Lesen und lokale Schritte ohne neuen Commit (`add`, `reset`, `restore`,
-  `config`), weil sie keine Spur in der Historie hinterlassen. Keine Abschaltung; die Testuhr
-  wirkt nur, wenn `test_hooks.sh` den Hook mit `--testuhr` aufruft.
+  `config`), weil sie keine Spur in der Historie hinterlassen. `gh pr`, `gh issue` und
+  `gh release` sind ganz gesperrt, auch zum Lesen; PRs liest ein Agent tagsüber mit `gh api`.
+  Keine Abschaltung; die Testuhr wirkt nur, wenn `test_hooks.sh` den Hook mit `--testuhr`
+  aufruft.
 - **Hook `bot-dateien.sh`** (vor Edit/Write): blockt `CHANGELOG.md`,
   `docs/decisions/README.md`, `frontend/package-lock.json` und Änderungen der Versionsnummer.
   Er nennt den erlaubten Weg. Doc-eigene Pfade stehen in `.claude/hooks/bot-dateien.repo`.
