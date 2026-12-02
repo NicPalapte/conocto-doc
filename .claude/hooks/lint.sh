@@ -2,9 +2,8 @@
 # .claude/hooks/lint.sh
 #
 # PostToolUse hook: läuft nach jedem Edit/Write-Tool-Call.
-# Führt ESLint + Prettier auf der geänderten Datei aus (sobald frontend/
-# über WP-D angelegt ist). Gibt Fehler als "block"-Decision zurück → Claude
-# sieht sie und behebt sie.
+# Führt ESLint + Prettier auf der geänderten Datei aus. Gibt Fehler als
+# "block"-Decision zurück → Claude sieht sie und behebt sie.
 
 set -euo pipefail
 
@@ -21,7 +20,7 @@ if [[ ! -f "$FILE_PATH" ]]; then
   exit 0
 fi
 
-# Noch kein frontend/ mit installierten Tools (z. B. vor WP-D) -> nichts zu tun.
+# Ohne installierte Tools in frontend/ (npm ci noch nicht gelaufen) -> nichts zu tun.
 if [[ ! -x "frontend/node_modules/.bin/eslint" ]]; then
   exit 0
 fi
