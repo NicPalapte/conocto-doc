@@ -125,7 +125,7 @@ Betrifft nur den gewählten Workflow, der Rest läuft weiter.
 | Preview-Link führt auf eine leere weiße Seite    | Pages-Quelle noch nicht auf `gh-pages` umgestellt → Schritt 2 |
 | Preview-Workflow: „Permission denied“            | Schreibrechte für Workflows → Schritt 3                       |
 | Live-Seite bleibt auf altem Stand                | Pages-Quelle noch nicht umgestellt → Schritt 2                |
-| Keine Preview bei einem PR aus einem fremden Fork | So gewollt: Fork-PRs bekommen keine Preview                  |
+| Keine Preview bei Fork-PR                        | So gewollt: Fork-PRs bekommen keine Preview                   |
 | Kein Preview-Link am Pull Request                | Erst `/preview` kommentieren – siehe Tabelle oben             |
 | Preview eines geschlossenen PRs noch erreichbar  | So gewollt: sie fällt beim nächsten Merge nach `main` weg     |
 

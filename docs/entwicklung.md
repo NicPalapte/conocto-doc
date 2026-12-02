@@ -199,7 +199,7 @@ Sitzung behebt sie und antwortet auf jeden Fund. Höchstens 3 Runden je PR.
 - Maßstab ist [`.claude/CLAUDE.md`](../.claude/CLAUDE.md)
 - Es gibt keinen zweiten Reviewer in der CI.
 
-Begründung: [`docs/decisions/neu-review-aus-der-sitzung.md`](decisions/neu-review-aus-der-sitzung.md)
+Begründung: [`neu-review-aus-der-sitzung`](decisions/neu-review-aus-der-sitzung.md)
 
 ---
 
