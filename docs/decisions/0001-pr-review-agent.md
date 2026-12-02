@@ -1,6 +1,6 @@
 # 0001 – Review-Agent für Pull Requests
 
-- **Status:** akzeptiert
+- **Status:** ersetzt durch `neu-review-aus-der-sitzung`
 - **Datum:** 2026-09-09
 - **Betrifft:** CI, Code-Qualität
 

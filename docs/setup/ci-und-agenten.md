@@ -1,14 +1,15 @@
 # Einrichtung: Automatik im Repo
 
 Diese Seite ist für den Repo-Owner. Sie beschreibt, was **einmalig von Hand** eingestellt
-werden muss, damit Review-Agent und PR-Previews laufen – und wie man beides wieder stoppt.
+werden muss, damit die PR-Previews laufen – und wie man sie wieder stoppt.
+
+Das Code-Review läuft nicht in GitHub, sondern aus der Claude-Sitzung
+(`/code-review --comment`, [Entscheidung](../decisions/neu-review-aus-der-sitzung.md)).
 
 Was danach automatisch passiert:
 
 | Wann                     | Was                                                              |
 |--------------------------|------------------------------------------------------------------|
-| Pull Request geöffnet     | Code-Review kommentiert                                           |
-| Push in den Pull Request  | Review erneut (max. 3× automatisch)                               |
 | Kommentar `/preview`      | App wird gebaut, Preview-Link als Kommentar                       |
 | Pull Request geschlossen  | nichts – Preview fällt beim nächsten Merge weg                    |
 | Merge nach `main`         | Live-Seite wird neu veröffentlicht                                |
@@ -25,26 +26,15 @@ Deployment nur noch die Previews der offenen Pull Requests. Grund:
 
 ---
 
-## Schritt 1 – Zugang für den Review-Agenten anlegen
+## Schritt 1 – Altes Secret löschen
 
-Ohne diesen Schritt läuft alles außer dem Review. Der Review-Workflow bricht dann nicht
-ab, sondern überspringt sich selbst mit einem Hinweis – Pull Requests bleiben grün.
+Den Review-Agenten in GitHub gibt es nicht mehr. Sein Zugang wird nicht mehr gebraucht.
 
-1. Im Terminal (dort, wo Claude Code installiert ist) ausführen:
-   ```bash
-   claude setup-token
-   ```
-   Der Befehl öffnet den Browser, nach der Anmeldung erscheint ein langer Token-Text.
-   Diesen kopieren. Der Token gehört zum vorhandenen Claude-Abo – es entstehen keine
-   zusätzlichen API-Kosten.
-2. Auf GitHub: **Settings → Secrets and variables → Actions → New repository secret**
-3. Eintragen:
-   - Name: `CLAUDE_CODE_OAUTH_TOKEN`
-   - Secret: der kopierte Token
-4. Speichern.
+1. Auf GitHub: **Settings → Secrets and variables → Actions**
+2. Beim Secret `CLAUDE_CODE_OAUTH_TOKEN` auf den Papierkorb klicken.
 
-> Der Token läuft nach einiger Zeit ab. Wenn der Review-Schritt plötzlich mit einem
-> Anmeldefehler abbricht: Schritt 1 wiederholen und das Secret überschreiben.
+Wenn du das auslässt: Es passiert nichts Schlimmes. Ein gültiger Zugang zu deinem
+Claude-Abo liegt dann aber unnötig im Repo.
 
 ---
 
@@ -115,8 +105,6 @@ Nur nötig, falls der Preview-Workflow mit „Permission denied“ abbricht:
    Danach im PR `/preview` kommentieren.
 2. Erwartung im PR:
    - Kommentar mit dem Preview-Link (`.../pr-preview/pr-<nummer>/`)
-   - Kommentare des Review-Agenten, falls er etwas findet
-   - Kommentar mit dem Zählerstand „Automatische Code-Reviews: 1 von 3 verbraucht“
 3. PR schließen. Die Preview bleibt vorerst erreichbar und verschwindet beim nächsten
    Merge nach `main` – siehe Hinweis oben.
 
@@ -124,26 +112,9 @@ Nur nötig, falls der Preview-Workflow mit „Permission denied“ abbricht:
 
 ## Im Alltag
 
-**Noch ein Review anfordern (Budget aufgebraucht)**
-Kommentar in den PR schreiben: `@claude review`. Diese Läufe zählen nicht mit.
-Das wirkt nur, wenn der Kommentar vom Owner oder von eingetragenen Mitarbeitern kommt.
-
-**Zähler zurücksetzen**
-Den Kommentar mit dem Zählerstand löschen. Danach stehen wieder 3 automatische Reviews
-zur Verfügung.
-
-**Review für einen einzelnen PR aussetzen**
-PR auf *Draft* / Entwurf setzen. Entwürfe werden nicht automatisch geprüft.
-
 **Automatik komplett stoppen**
 **Actions →** Workflow in der linken Liste auswählen **→ „…“ → Disable workflow**.
 Betrifft nur den gewählten Workflow, der Rest läuft weiter.
-
-**Kosten im Blick behalten**
-Jeder Review-Lauf verbraucht Kontingent des Claude-Abos. Kleine Änderungen laufen
-automatisch auf dem günstigen Modell, größere und alles an Parser, Klassifizierung oder
-Workflows auf dem starken Modell. Die getroffene Wahl steht im Log des Laufs unter
-*Actions → Claude PR Review → Modell nach Umfang und Risiko wählen*.
 
 ---
 
@@ -151,13 +122,10 @@ Workflows auf dem starken Modell. Die getroffene Wahl steht im Log des Laufs unt
 
 | Symptom                                          | Wahrscheinliche Ursache                                       |
 |--------------------------------------------------|---------------------------------------------------------------|
-| Kein Review, im Lauf steht „Review übersprungen" | Secret `CLAUDE_CODE_OAUTH_TOKEN` fehlt → Schritt 1            |
-| Review-Schritt bricht mit Anmeldefehler ab       | Token abgelaufen → Schritt 1 wiederholen                      |
 | Preview-Link führt auf eine leere weiße Seite    | Pages-Quelle noch nicht auf `gh-pages` umgestellt → Schritt 2 |
 | Preview-Workflow: „Permission denied“            | Schreibrechte für Workflows → Schritt 3                       |
 | Live-Seite bleibt auf altem Stand                | Pages-Quelle noch nicht umgestellt → Schritt 2                |
-| Kein Review bei einem PR aus einem fremden Fork  | So gewollt: Fork-PRs bekommen weder Review noch Preview       |
-| `@claude review` von Fremden startet nichts      | So gewollt: nur Owner und Mitarbeiter dürfen das auslösen     |
+| Keine Preview bei einem PR aus einem fremden Fork | So gewollt: Fork-PRs bekommen keine Preview                  |
 | Kein Preview-Link am Pull Request                | Erst `/preview` kommentieren – siehe Tabelle oben             |
 | Preview eines geschlossenen PRs noch erreichbar  | So gewollt: sie fällt beim nächsten Merge nach `main` weg     |
 
