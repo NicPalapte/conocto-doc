@@ -91,11 +91,7 @@ export function nextKeys(used: readonly string[], count: number): string[] {
 export function LvFilesProvider({ children }: { children: ReactNode }) {
   const viewer = useViewer();
   const dispatch = useViewerDispatch();
-  const { openFiles, setKern, docs } = useDocuments();
-  const openDocs = useRef(docs);
-  useLayoutEffect(() => {
-    openDocs.current = docs;
-  });
+  const { openFiles, setKern } = useDocuments();
   const [busy, setBusy] = useState(false);
   // Aktueller Stand für die asynchronen Schritte; der Render-Wert wäre nach `await` alt.
   const latest = useRef<ViewerState>(viewer);
@@ -211,36 +207,40 @@ export function LvFilesProvider({ children }: { children: ReactNode }) {
             countEvent('lv-hinzugefuegt');
         });
       }
-      // Nach den GAEB-Dateien: eine Prüfung für ein LV aus derselben Auswahl passt dann schon.
-      // Mehrere Prüfungen: die zuletzt gewählte gilt.
-      for (const file of kern) {
-        const session = latest.current.session;
-        let read;
-        try {
-          read = readKernPruefung(await file.text());
-        } catch (cause) {
-          notice(
-            cause instanceof KernFileError ? `${file.name}: ${cause.message}` : UNEXPECTED_FAILURE,
+      // In der Warteschlange nach allen LVs, auch aus früheren Auswahlen: eine Prüfung für ein
+      // gerade dazukommendes LV passt dann schon. Mehrere Prüfungen: die zuletzt gewählte gilt.
+      if (kern.length === 0) return;
+      await enqueue(async () => {
+        for (const file of kern) {
+          const session = latest.current.session;
+          let read;
+          try {
+            read = readKernPruefung(await file.text());
+          } catch (cause) {
+            notice(
+              cause instanceof KernFileError
+                ? `${file.name}: ${cause.message}`
+                : UNEXPECTED_FAILURE,
+            );
+            continue;
+          }
+          // Inzwischen ein anderes Projekt geöffnet: die Prüfung gehört nicht dazu.
+          if (latest.current.session !== session) return;
+          const lvIds = (latest.current.lv?.files ?? []).flatMap((lv) =>
+            lv.fileId === null ? [] : [lv.fileId],
           );
-          continue;
+          if (read.lv !== null && lvIds.length > 0 && !lvIds.includes(read.lv)) {
+            notice(`${file.name}: Die Prüfung gehört zu einem anderen LV. Nicht übernommen.`);
+            continue;
+          }
+          setKern(read);
+          notice(
+            `Prüfung aus Conocto:core geladen: ${read.gueltig} gültig, ` +
+              `${read.verworfen} verworfen in ${read.docs.size} PDFs. ` +
+              'Gilt bis zum Schließen des LV.',
+          );
         }
-        // Inzwischen ein anderes Projekt geöffnet: die Prüfung gehört nicht dazu.
-        if (latest.current.session !== session) break;
-        const lvIds = (latest.current.lv?.files ?? []).flatMap((lv) =>
-          lv.fileId === null ? [] : [lv.fileId],
-        );
-        if (read.lv !== null && lvIds.length > 0 && !lvIds.includes(read.lv)) {
-          notice(`${file.name}: Die Prüfung gehört zu einem anderen LV. Nicht übernommen.`);
-          continue;
-        }
-        setKern(read);
-        const open = openDocs.current.filter((doc) => read.docs.has(doc.id)).length;
-        notice(
-          `Prüfung aus Conocto:core geladen: ${read.gueltig} gültig, ` +
-            `${read.verworfen} verworfen, passt zu ${open} von ${read.docs.size} PDFs. ` +
-            'Gilt bis zum Schließen des LV.',
-        );
-      }
+      });
     },
     [enqueue, notice, openFiles, rebuild, setKern],
   );

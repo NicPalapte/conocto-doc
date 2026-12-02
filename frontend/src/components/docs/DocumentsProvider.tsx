@@ -532,6 +532,9 @@ export function DocumentsProvider({ children }: { children: ReactNode }) {
   // LV der Prüfung geschlossen (Entscheidung 0110): die Prüfung gilt nicht mehr.
   const lvIds = (lv?.files ?? []).flatMap((file) => (file.fileId === null ? [] : [file.fileId]));
   const kernFits = kern?.lv == null || lvIds.length === 0 || lvIds.includes(kern.lv);
+  // Beim Rendern zurückgesetzt statt im Effekt: kommt das LV wieder dazu, wirkt die alte
+  // Prüfung nicht still wieder.
+  if (kern !== null && !kernFits) setKern(null);
   const activeKern = kernFits ? kern : null;
   const raw = wanted && suggested.index === suggestIndex ? suggested.byDoc : NO_SUGGESTIONS;
   const suggestions = useMemo(() => applyKern(raw, activeKern, hashOf), [raw, activeKern, hashOf]);

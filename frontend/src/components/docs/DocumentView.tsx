@@ -231,6 +231,8 @@ function OpenDocument({ doc, ownWindow }: { doc: OpenedPdf; ownWindow: boolean }
     if (now === undefined) return null;
     return now === chosenOffer.suggestion ? chosenOffer : { ...chosenOffer, suggestion: now };
   }, [chosenOffer, suggestions, doc.id]);
+  // Erst wenn die Vorschläge des Dokuments da sind: während der Rechnung fehlen alle kurz.
+  if (chosenOffer !== null && offer === null && suggestions.has(doc.id)) setOffer(null);
   // Die Positionskarte markiert, was zum offenen Vorschlag passt (Entscheidung 0108).
   const offered = offer?.suggestion ?? null;
   useEffect(() => {

@@ -88,6 +88,7 @@ export function readKernPruefung(text: string): KernPruefung {
       continue;
     }
     addRule(regel);
+    docs.add(dokument);
     const key = kernKey(dokument, seite, wort, position);
     const list = ordered.get(key) ?? [];
     list.push({ nr, status });
@@ -110,11 +111,12 @@ export function readKernPruefung(text: string): KernPruefung {
 }
 
 /**
- * Status der Treffer einer Stelle: nur, wenn sich der Kern für alle einig ist. Die
- * Reihenfolge allein trägt nicht: PDF.js und pdfium lesen Spalten und Tabellen verschieden.
+ * Status der Treffer einer Stelle: nur, wenn Doc so viele Treffer findet wie der Kern und
+ * dieser sich für alle einig ist. Die Reihenfolge allein trägt nicht: PDF.js und pdfium
+ * lesen Spalten und Tabellen verschieden.
  */
-function statusOf(statuses: readonly KernStatus[] | undefined): KernStatus | null {
-  if (statuses === undefined || statuses.length === 0) return null;
+function statusOf(statuses: readonly KernStatus[] | undefined, count: number): KernStatus | null {
+  if (statuses === undefined || statuses.length !== count) return null;
   return statuses.every((status) => status === statuses[0]) ? statuses[0] : null;
 }
 
@@ -140,10 +142,15 @@ export function applyKern(
         ? kernKey(doc, item.page, item.text, hash)
         : null;
     };
+    const count = new Map<string, number>();
+    for (const item of list) {
+      const key = keyOf(item);
+      if (key !== null) count.set(key, (count.get(key) ?? 0) + 1);
+    }
     const kept: DocSuggestion[] = [];
     for (const item of list) {
       const key = keyOf(item);
-      const status = key === null ? null : statusOf(kern.byKey.get(key));
+      const status = key === null ? null : statusOf(kern.byKey.get(key), count.get(key) ?? 0);
       if (status === 'verworfen') continue;
       kept.push(status === 'gueltig' ? { ...item, kern: 'gueltig' } : item);
     }

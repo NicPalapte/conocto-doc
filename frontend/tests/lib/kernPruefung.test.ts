@@ -100,6 +100,20 @@ describe('applyKern', () => {
     expect(applyKern(new Map([[DOK, list]]), kern, HASH).get(DOK)).toEqual(list);
   });
 
+  it('lässt Treffer unberührt, wenn Doc mehr oder weniger findet als der Kern', () => {
+    const einig = readKernPruefung(datei([v(1, '01.02.0040', 'h2', 'verworfen')]));
+    const list = [oz(1, 40, '01.02.0040', 'n2'), oz(1, 90, '01.02.0040', 'n2')];
+    expect(applyKern(new Map([[DOK, list]]), einig, HASH).get(DOK)).toEqual(list);
+  });
+
+  it('kennt Dokumente auch ohne Liste `dokumente`', () => {
+    const ohne = readKernPruefung(
+      datei([v(1, '01.02.0040', 'h2', 'verworfen')], { dokumente: [] }),
+    );
+    const list = [oz(1, 40, '01.02.0040', 'n2')];
+    expect(applyKern(new Map([[DOK, list]]), ohne, HASH).get(DOK)).toEqual([]);
+  });
+
   it('lässt Unbekanntes, andere Arten und andere Dokumente unberührt', () => {
     const fremd = oz(1, 0, '9.9', 'n1');
     const menge: DocSuggestion = {
