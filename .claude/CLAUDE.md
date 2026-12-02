@@ -190,9 +190,13 @@ Jede Zeile: Funktion – bindende Regel – Entscheidung. Details in der Entsche
   tree · viewer · graph · relate · check · frontend`.
 
 ## Dokumentation
-- Technisches Produkthandbuch (https://claude.ai/artifact/Ub54cG5X78j6rabBzSGnv8) ist führend:
-  neue Entscheidung vorab dagegen prüfen; ändert sie etwas, Handbuch im selben Zug anpassen und
-  Owner informieren.
+- Technisches Produkthandbuch ist führend (Owner-Entscheidung 2026-12-02):
+  - Quelle: https://claude.ai/artifact/Ub54cG5X78j6rabBzSGnv8; lesbare Kopie im Repo
+    `NicPalapte/conocto-core`, Datei `docs/handbuch/README.md`.
+  - Vor neuer Entscheidung: mit dem Handbuch abgleichen, Ergebnis im PR-Text unter „Handbuch“.
+  - Widerspricht eine Entscheidung dem Handbuch: nicht still übernehmen. Im PR-Text unter
+    „Handbuch“ benennen, Owner entscheidet; danach Handbuch anpassen oder neue Entscheidung.
+  - Handbuch nicht erreichbar: Kopie in conocto-core lesen und das im PR-Text vermerken.
 - Weichenstellung ⇒ `docs/decisions/neu-<titel>.md` mit `# NEU – Titel`, Verweise im selben PR
   als `neu-<titel>`. Verboten: Nummer vergeben, Zeile in der Übersicht ergänzen – macht
   `.github/workflows/entscheidungen.yml` nach dem Merge (0113). Fremde Repos mit Präfix
