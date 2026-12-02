@@ -25,6 +25,10 @@ Begleit-PDFs im Browser laden, klassifizieren, prüfen, im Graphen durchsuchen u
 - `cd frontend && npm run typecheck` – TypeScript über `src`, `vite.config.ts`, `tests`
 - `cd frontend && npm run build` – statisches Bundle
 - Lint/Format laufen per Hook nach jedem Edit/Write (`.claude/hooks/lint.sh`).
+- Hooks vor dem Tool-Aufruf: `sperrzeit.sh` blockt Git-/GitHub-Schreiben Mo–Fr 06:45–19:00
+  (Europe/Berlin), `bot-dateien.sh` blockt Bot-Dateien; Test `bash .claude/hooks/test_hooks.sh`.
+- Neue Entscheidung über Skill `entscheidung-anlegen`.
+- context7 nur für Bibliotheks-Doku; nie LV-Inhalte oder Projekttexte als Suchbegriff.
 
 ## Stack
 Vite · React · TypeScript · Tailwind in `frontend/`; Fachkern in `packages/core/`; eigener
