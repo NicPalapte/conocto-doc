@@ -1,7 +1,8 @@
 // Leiste zu einem Vorschlag im Begleitdokument (Entscheidung 0080): welche Position
 // passt und warum (OZ, Menge, Betonsorte 0106, gemeinsame Wörter mit dem Kurztext), dazu
 // „Verknüpfen“, „Nein“ und „Position zeigen“. Erst der Klick legt die Verknüpfung an;
-// „Nein“ merkt sich die Ablehnung in den Notizen.
+// „Nein“ merkt sich die Ablehnung in den Notizen. Hat Conocto:core den Vorschlag geprüft,
+// steht das im Kopf.
 
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
@@ -176,7 +177,18 @@ export function SuggestBar({
         title="Zum Verschieben ziehen"
         className="flex cursor-grab touch-none select-none items-center gap-[4px] font-mono text-[11px] text-mute active:cursor-grabbing"
       >
-        <span className="flex-1">{label}</span>
+        <span className="flex-1">
+          {label}
+          {suggestion.kern === 'gueltig' && (
+            <span
+              className="text-greenD"
+              title="Conocto:core hat den Vorschlag geprüft und nichts dagegen gefunden"
+            >
+              {' '}
+              · vom Kern geprüft
+            </span>
+          )}
+        </span>
         {onStep !== undefined && place !== null && place.total > 1 && (
           <>
             <button

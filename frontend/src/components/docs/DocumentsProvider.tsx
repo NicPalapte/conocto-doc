@@ -44,6 +44,7 @@ import { suggestRulesOf } from '../../lib/docs/suggestRules';
 import type { PositionIndex } from '../../lib/index/positionIndex';
 import { firstPageOf, isPdfFile, openPdf, PdfOpenError, type OpenedPdf } from '../../lib/docs/pdf';
 import { takeDocs } from '../../lib/docs/pendingDocs';
+import { applyKern, type KernPruefung } from '../../lib/docs/kernPruefung';
 import { kindOfDoc, type DocKindOf, type DocSort } from '../../lib/docs/docList';
 import { guessDocKind, type DocKind, type DocKindGuess } from '@core';
 import { useRules } from '../../state/rules';
@@ -88,8 +89,14 @@ export interface DocumentsApi {
   readonly hitNonce: number;
   /** Textinhalt einer Seite (ab 1), wie die Textebene ihn zeigt; zwischengespeichert. */
   pageText: (doc: OpenedPdf, page: number) => Promise<string>;
-  /** Vorschläge je offenem Dokument (Entscheidung 0080), noch ohne Notizen abgeglichen. */
+  /**
+   * Vorschläge je offenem Dokument (Entscheidung 0080), noch ohne Notizen abgeglichen. Ist
+   * eine Prüfung aus Conocto:core geladen, fehlen verworfene, gültige tragen `kern`.
+   */
   readonly suggestions: ReadonlyMap<string, readonly DocSuggestion[]>;
+  /** Prüfung aus Conocto:core, nur für diese Sitzung; `null`: keine geladen. */
+  readonly kern: KernPruefung | null;
+  setKern: (kern: KernPruefung | null) => void;
   /** Welche Vorschläge gezeigt werden; Standard: alle. Gemerkt in den Notizen des LV. */
   readonly suggest: Readonly<Record<LinkSource, boolean>>;
   setSuggest: (source: LinkSource, on: boolean) => void;
@@ -206,6 +213,7 @@ export function DocumentsProvider({ children }: { children: ReactNode }) {
   // schon beim Anzeigen des neuen LV stimmt: Ein sofort gewähltes PDF galt sonst als
   // „während des Lesens anderes LV geladen“ und verschwand still. Kommt nur ein weiteres
   // LV dazu (Entscheidung 0110), bleibt die Sitzung und die PDFs bleiben offen.
+  const [kern, setKern] = useState<KernPruefung | null>(null);
   const sessionRef = useRef(session);
   useLayoutEffect(() => {
     if (sessionRef.current === session) return;
@@ -221,6 +229,7 @@ export function DocumentsProvider({ children }: { children: ReactNode }) {
     setPlanWanted(false);
     setOverview(false);
     setGuesses(new Map());
+    setKern(null);
   }, [session]);
   useEffect(
     () => () => {
@@ -515,7 +524,13 @@ export function DocumentsProvider({ children }: { children: ReactNode }) {
       suggester?.dispose();
     };
   }, [wanted, docs, index, suggestIndex, pageLines]);
-  const suggestions = wanted && suggested.index === suggestIndex ? suggested.byDoc : NO_SUGGESTIONS;
+  const hashOf = useMemo(() => {
+    const out = new Map<string, string>();
+    for (let i = 0; i < index.size; i++) out.set(index.nodes[i].id, index.positions[i].hashes.id);
+    return out;
+  }, [index]);
+  const raw = wanted && suggested.index === suggestIndex ? suggested.byDoc : NO_SUGGESTIONS;
+  const suggestions = useMemo(() => applyKern(raw, kern, hashOf), [raw, kern, hashOf]);
 
   const documents = annotations.documents;
   const kindOf = useCallback(
@@ -549,6 +564,8 @@ export function DocumentsProvider({ children }: { children: ReactNode }) {
       hitNonce,
       pageText,
       suggestions,
+      kern,
+      setKern,
       suggest,
       setSuggest,
       offered,
@@ -582,6 +599,7 @@ export function DocumentsProvider({ children }: { children: ReactNode }) {
       hitNonce,
       pageText,
       suggestions,
+      kern,
       suggest,
       setSuggest,
       offered,
