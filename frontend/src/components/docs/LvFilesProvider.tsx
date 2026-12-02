@@ -91,7 +91,11 @@ export function nextKeys(used: readonly string[], count: number): string[] {
 export function LvFilesProvider({ children }: { children: ReactNode }) {
   const viewer = useViewer();
   const dispatch = useViewerDispatch();
-  const { openFiles, setKern } = useDocuments();
+  const { openFiles, setKern, docs } = useDocuments();
+  const openDocs = useRef(docs);
+  useLayoutEffect(() => {
+    openDocs.current = docs;
+  });
   const [busy, setBusy] = useState(false);
   // Aktueller Stand für die asynchronen Schritte; der Render-Wert wäre nach `await` alt.
   const latest = useRef<ViewerState>(viewer);
@@ -186,18 +190,31 @@ export function LvFilesProvider({ children }: { children: ReactNode }) {
       if (pdfs.length > 0) void openFiles(pdfs);
       // Mehrere Prüfungen: die zuletzt gewählte gilt.
       for (const file of kern) {
+        const session = latest.current.session;
+        let read;
         try {
-          const read = readKernPruefung(await file.text());
-          setKern(read);
-          notice(
-            `Prüfung aus Conocto:core geladen: ${read.gueltig} gültig, ` +
-              `${read.verworfen} verworfen. Gilt bis zum Schließen des LV.`,
-          );
+          read = readKernPruefung(await file.text());
         } catch (cause) {
           notice(
             cause instanceof KernFileError ? `${file.name}: ${cause.message}` : UNEXPECTED_FAILURE,
           );
+          continue;
         }
+        // Inzwischen ein anderes Projekt geöffnet: die Prüfung gehört nicht dazu.
+        if (latest.current.session !== session) return;
+        const lvIds = (latest.current.lv?.files ?? []).flatMap((lv) =>
+          lv.fileId === null ? [] : [lv.fileId],
+        );
+        if (read.lv !== null && lvIds.length > 0 && !lvIds.includes(read.lv)) {
+          notice(`${file.name}: Die Prüfung gehört zu einem anderen LV. Nicht übernommen.`);
+          continue;
+        }
+        setKern(read);
+        const open = openDocs.current.filter((doc) => read.docs.has(doc.id)).length;
+        notice(
+          `Prüfung aus Conocto:core geladen: ${read.gueltig} gültig, ${read.verworfen} ` +
+            `verworfen, passt zu ${open} von ${read.docs.size} PDFs. Gilt bis zum Schließen des LV.`,
+        );
       }
       if (gaeb.length === 0) return;
       await enqueue(async () => {

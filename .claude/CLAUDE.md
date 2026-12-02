@@ -102,8 +102,8 @@ Jede Zeile: Funktion – bindende Regel – Entscheidung. Details in der Entsche
 **In Scope**
 - GAEB-Import x83 und preisführend x84/x86.
 - Mehrere LVs nebeneinander (`LvFilesProvider`) – Kennung `LV1…` an `PositionSummary.lv`,
-  Knoten `file` erst ab zwei LVs, Facette `lv`, ein Menüpunkt „Dokument hinzufügen…“ für PDF
-  und GAEB – 0110.
+  Knoten `file` erst ab zwei LVs, Facette `lv`, ein Menüpunkt „Dokument hinzufügen…“ für PDF,
+  GAEB und Prüfung aus Conocto:core (neu-kern-pruefung) – 0110.
 - Klassifizierung Kurz-/Langtext mit Textstellen; vier Wichtig-Kategorien Geld/Menge · Risiko
   · Norm · Frist; fachliche Filter.
 - VOB-Check als Hinweis – siehe „Prüfregeln“ unten.

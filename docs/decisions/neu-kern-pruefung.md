@@ -28,9 +28,11 @@
 - **Unbekanntes bleibt:** Was der Kern nicht kennt (anderes Dokument, andere Regel, anders
   gelesener Text), zeigt Doc wie bisher.
 - **Gleiche Stelle:** Dokument, Seite, OZ-Text ohne Leerraum und Positions-Hash. Die
-  Zeichenstelle nicht: PDF.js und pdfium zählen anders. Mehrere gleiche Treffer auf einer Seite
-  ordnet die Reihenfolge zu, wenn Doc und Kern gleich viele finden. Sonst gilt das Urteil des
-  Kerns nur, wenn es für alle Treffer gleich ist.
+  Zeichenstelle nicht: PDF.js und pdfium zählen anders. Stehen auf einer Seite mehrere gleiche
+  Treffer, gilt das Urteil des Kerns nur, wenn es für alle gleich ist. Die Reihenfolge allein
+  trägt nicht: PDF.js und pdfium lesen Spalten und Tabellen verschieden.
+- **Passt die Datei?** Gehört sie laut Feld `lv` zu einem anderen LV, übernimmt Doc sie nicht.
+  Die Meldung nennt, zu wie vielen offenen PDFs sie passt.
 - **Erst Regel `pdf-oz`:** Menge, Beton und Kurztext folgen, wenn der Kern sie prüft.
 - **Rückweg:** „Arbeitsstand sichern“ wie bisher. Der Kern liest daraus die Urteile
   (`bauonto urteile`). Das Format des Arbeitsstands ändert sich nicht.

@@ -50,6 +50,7 @@ describe('readKernPruefung', () => {
     expect([...kern.sources]).toEqual(['oz']);
     expect(kern.byKey.get(kernKey(DOK, 1, '01.02.\n0030', 'h1'))).toEqual(['verworfen', 'gueltig']);
     expect([kern.gueltig, kern.verworfen]).toEqual([1, 2]);
+    expect(kern.lv).toBe('lv0000000001');
   });
 
   it('lehnt fremde und kaputte Dateien mit Meldung ab', () => {
@@ -64,6 +65,14 @@ describe('readKernPruefung', () => {
       datei([{ ...v(1, '5', 'h1', 'gueltig'), regel: 'pdf-menge' }, { regel: 'pdf-oz' }]),
     );
     expect(kern.byKey.size).toBe(0);
+  });
+
+  it('nimmt die Regel auch aus den Einträgen; ohne bekannte Regel eine Meldung', () => {
+    const kern = readKernPruefung(datei([v(1, '01.02.0030', 'h1', 'gueltig')], { regeln: [] }));
+    expect([...kern.sources]).toEqual(['oz']);
+    expect(() => readKernPruefung(datei([], { regeln: ['pdf-menge'] }))).toThrow(
+      'keine Regel, die Doc kennt',
+    );
   });
 });
 
@@ -83,14 +92,8 @@ describe('applyKern', () => {
     expect(out).toEqual([{ ...list[0], kern: 'gueltig' }]);
   });
 
-  it('ordnet gleiche Treffer einer Seite über ihre Reihenfolge zu', () => {
+  it('lässt gleiche Treffer einer Seite unberührt, wenn der Kern uneinig ist', () => {
     const list = [oz(2, 5, '1.2', 'n3'), oz(2, 50, '1.2', 'n3')];
-    const out = applyKern(new Map([[DOK, list]]), kern, HASH).get(DOK);
-    expect(out).toEqual([{ ...list[1], kern: 'gueltig' }]);
-  });
-
-  it('lässt bei abweichender Trefferzahl und uneinigem Kern alles wie es ist', () => {
-    const list = [oz(2, 5, '1.2', 'n3')];
     expect(applyKern(new Map([[DOK, list]]), kern, HASH).get(DOK)).toEqual(list);
   });
 

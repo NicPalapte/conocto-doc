@@ -13,6 +13,8 @@ const RULE_SOURCE: Readonly<Record<string, LinkSource>> = { 'pdf-oz': 'oz' };
 export type KernStatus = 'gueltig' | 'verworfen';
 
 export interface KernPruefung {
+  /** Datei-ID des LV, für das der Kern geprüft hat (`fileIdOf`); `null`, wenn sie fehlt. */
+  readonly lv: string | null;
   /** Arten, die der Kern geprüft hat; andere Vorschläge bleiben unberührt. */
   readonly sources: ReadonlySet<LinkSource>;
   /** Dokumente, die der Kern gelesen hat. */
@@ -53,10 +55,11 @@ export function readKernPruefung(text: string): KernPruefung {
   }
   const regeln = Array.isArray(data.regeln) ? data.regeln : [];
   const sources = new Set<LinkSource>();
-  for (const regel of regeln) {
+  const addRule = (regel: unknown): void => {
     const source = typeof regel === 'string' ? RULE_SOURCE[regel] : undefined;
     if (source !== undefined) sources.add(source);
-  }
+  };
+  regeln.forEach(addRule);
   const docs = new Set<string>();
   for (const doc of Array.isArray(data.dokumente) ? data.dokumente : []) {
     if (isRecord(doc) && typeof doc.id === 'string') docs.add(doc.id);
@@ -79,6 +82,7 @@ export function readKernPruefung(text: string): KernPruefung {
     ) {
       continue;
     }
+    addRule(regel);
     const key = kernKey(dokument, seite, wort, position);
     const list = ordered.get(key) ?? [];
     list.push({ nr, status });
@@ -93,20 +97,19 @@ export function readKernPruefung(text: string): KernPruefung {
       list.sort((a, b) => a.nr - b.nr).map((entry) => entry.status),
     );
   }
-  return { sources, docs, byKey, gueltig, verworfen };
+  if (sources.size === 0) {
+    throw new KernFileError('Die Datei enthält keine Regel, die Doc kennt.');
+  }
+  const lv = typeof data.lv === 'string' ? data.lv : null;
+  return { lv, sources, docs, byKey, gueltig, verworfen };
 }
 
 /**
- * Status je Treffer einer Stelle. Findet Doc so viele Treffer wie der Kern, gilt die
- * Reihenfolge; sonst nur ein Urteil, in dem sich der Kern für alle Treffer einig ist.
+ * Status der Treffer einer Stelle: nur, wenn sich der Kern für alle einig ist. Die
+ * Reihenfolge allein trägt nicht: PDF.js und pdfium lesen Spalten und Tabellen verschieden.
  */
-function statusOf(
-  statuses: readonly KernStatus[] | undefined,
-  count: number,
-  at: number,
-): KernStatus | null {
+function statusOf(statuses: readonly KernStatus[] | undefined): KernStatus | null {
   if (statuses === undefined || statuses.length === 0) return null;
-  if (statuses.length === count) return statuses[at];
   return statuses.every((status) => status === statuses[0]) ? statuses[0] : null;
 }
 
@@ -132,23 +135,10 @@ export function applyKern(
         ? kernKey(doc, item.page, item.text, hash)
         : null;
     };
-    const total = new Map<string, number>();
-    for (const item of list) {
-      const key = keyOf(item);
-      if (key !== null) total.set(key, (total.get(key) ?? 0) + 1);
-    }
-    const seen = new Map<string, number>();
     const kept: DocSuggestion[] = [];
-    // Die Liste kommt Seite für Seite in Lesereihenfolge, wie `nr` beim Kern.
     for (const item of list) {
       const key = keyOf(item);
-      if (key === null) {
-        kept.push(item);
-        continue;
-      }
-      const at = seen.get(key) ?? 0;
-      seen.set(key, at + 1);
-      const status = statusOf(kern.byKey.get(key), total.get(key) ?? 0, at);
+      const status = key === null ? null : statusOf(kern.byKey.get(key));
       if (status === 'verworfen') continue;
       kept.push(status === 'gueltig' ? { ...item, kern: 'gueltig' } : item);
     }
