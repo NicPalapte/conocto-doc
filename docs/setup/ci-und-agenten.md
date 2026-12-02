@@ -4,7 +4,7 @@ Diese Seite ist für den Repo-Owner. Sie beschreibt, was **einmalig von Hand** e
 werden muss, damit die PR-Previews laufen – und wie man sie wieder stoppt.
 
 Das Code-Review läuft nicht in GitHub, sondern aus der Claude-Sitzung
-(`/code-review --comment`, [Entscheidung](../decisions/neu-review-aus-der-sitzung.md)).
+(`/code-review --comment`, [Entscheidung](../decisions/0124-review-aus-der-sitzung.md)).
 
 Was danach automatisch passiert:
 

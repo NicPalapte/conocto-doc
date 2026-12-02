@@ -1,4 +1,4 @@
-# NEU – Code-Review nur noch aus der Claude-Sitzung
+# DOC-0124 – Code-Review nur noch aus der Claude-Sitzung
 
 - **Status:** vorgeschlagen
 - **Datum:** 2026-12-02
