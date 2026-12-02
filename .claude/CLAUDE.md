@@ -198,6 +198,7 @@ Jede Zeile: Funktion – bindende Regel – Entscheidung. Details in der Entsche
   - Vor neuer Entscheidung: mit dem Handbuch abgleichen, Ergebnis im PR-Text unter „Handbuch“.
   - Widerspricht eine Entscheidung dem Handbuch: nicht still übernehmen. Im PR-Text unter
     „Handbuch“ benennen, Owner entscheidet; danach Handbuch anpassen oder neue Entscheidung.
+  - Kopie nicht lesbar: keine neue Entscheidung treffen; im PR-Text vermerken, Owner fragen.
 - Weichenstellung ⇒ `docs/decisions/neu-<titel>.md` mit `# NEU – Titel`, Verweise im selben PR
   als `neu-<titel>`. Verboten: Nummer vergeben, Zeile in der Übersicht ergänzen – macht
   `.github/workflows/entscheidungen.yml` nach dem Merge (0113). Fremde Repos mit Präfix
