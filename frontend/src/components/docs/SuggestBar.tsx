@@ -64,7 +64,13 @@ export function SuggestBar({
   });
   useEffect(() => {
     const onDown = (event: MouseEvent): void => {
-      if (!(ref.current?.contains(event.target as Node) ?? false)) onClose();
+      const target = event.target as Node;
+      if (ref.current?.contains(target) ?? false) return;
+      // Knopf „N Vorschläge“ in der Kopfleiste (`StepNav`): sein Tipp entscheidet selbst.
+      const element =
+        target.nodeType === Node.ELEMENT_NODE ? (target as Element) : target.parentElement;
+      if (element?.closest('[data-suggest-keep]') != null) return;
+      onClose();
     };
     const onKey = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') onClose();

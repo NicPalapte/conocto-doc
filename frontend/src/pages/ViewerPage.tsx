@@ -17,6 +17,7 @@ import { PrintView } from '../components/print/PrintView';
 import { Workspace } from '../components/shell/Workspace';
 import { WorkspaceProvider } from '../components/shell/WorkspaceProvider';
 import { DocumentsProvider } from '../components/docs/DocumentsProvider';
+import { KernNotice } from '../components/docs/KernNotice';
 import { LvFilesProvider } from '../components/docs/LvFilesProvider';
 import { PdfDrop } from '../components/docs/PdfDrop';
 import { FileDropzone } from '../components/upload/FileDropzone';
@@ -84,6 +85,7 @@ export function ViewerPage() {
                     <TopBar />
                     <FilterBar />
                     <NoticeBar />
+                    <KernNotice />
                   </header>
 
                   {/*

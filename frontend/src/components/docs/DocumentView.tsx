@@ -31,6 +31,7 @@ import { THUMB_WIDTH } from '../../lib/docs/thumbnail';
 import { PdfPage, type PageSize } from './PdfPage';
 import { SuggestBar } from './SuggestBar';
 import { StepNav, type StepMode } from './StepNav';
+import { KernRejected } from './KernRejected';
 import { MoreMenu } from './MoreMenu';
 import { usePlanMeasuring } from './usePlanMeasuring';
 import type { DocHighlightItem } from './docHighlights';
@@ -63,6 +64,7 @@ import {
   type DocSuggestion,
 } from '../../lib/docs/docSuggest';
 import type { OpenedPdf } from '../../lib/docs/pdf';
+import type { KernVerworfen } from '../../lib/docs/kernPruefung';
 import type { DocHit } from '../../lib/docs/docSearch';
 import { useViewer, useViewerDispatch } from '../../state/viewer';
 
@@ -201,6 +203,11 @@ function OpenDocument({ doc, ownWindow }: { doc: OpenedPdf; ownWindow: boolean }
     suggest,
     setSuggest,
     setOffered,
+    kern,
+    kernDropped,
+    restoreSuggestion,
+    kernList,
+    setKernList,
   } = useDocuments();
   const { annotations, index } = useViewer();
   const dispatch = useViewerDispatch();
@@ -680,15 +687,41 @@ function OpenDocument({ doc, ownWindow }: { doc: OpenedPdf; ownWindow: boolean }
     setMarkPick({ index: next, from: current });
     jumpTo(spots[next]);
   };
-  // Ein Blätterer für Vorschläge oder eigene Stellen. Gibt es nur
-  // eines von beiden, geht er das durch; die Wahl gilt, solange dieses PDF offen ist.
+  // Geteilter Knopf für Vorschläge oder eigene Stellen. Gibt es nur eines von beiden, geht
+  // er das durch; die Wahl gilt, solange dieses PDF offen ist. Vorschläge blättert die Karte.
   const [stepMode, setStepMode] = useState<StepMode>('vorschlaege');
+  const navRef = useRef<HTMLSpanElement>(null);
   const suggestTotal = counts.oz + counts.menge + counts.beton;
   const mode: StepMode =
-    suggestTotal === 0 ? 'stellen' : spots.length === 0 ? 'vorschlaege' : stepMode;
+    suggestTotal === 0 && spots.length > 0
+      ? 'stellen'
+      : spots.length === 0
+        ? 'vorschlaege'
+        : stepMode;
+  // Übersicht „Vom Kern verworfen“: nur, was die Prüfung hier ausblendet und noch offen ist.
+  const rejectedItems = useMemo(
+    () =>
+      (kernDropped.get(doc.id) ?? NO_REJECTED).filter(
+        (item) =>
+          pendingSuggestions(annotations.documents, doc.id, [item.suggestion], ALL_SOURCES).length >
+          0,
+      ),
+    [kernDropped, annotations.documents, doc.id],
+  );
+  const rejected = kern !== null && kern.docs.has(doc.id) ? rejectedItems.length : null;
+  const navAt = (): { left: number; top: number } => {
+    const box = navRef.current?.getBoundingClientRect();
+    return box === undefined ? { left: 0, top: 0 } : { left: box.left, top: box.bottom + 4 };
+  };
+  const onPrimary = (at: { left: number; top: number }): void => {
+    if (mode === 'stellen') stepMark(1);
+    // Offene Karte: zurück zu ihrer Stelle; sonst beim ersten Vorschlag anfangen.
+    else if (ordered.length > 0) showSuggestion(offerIndex < 0 ? 0 : offerIndex, offer ?? at);
+  };
   const stepEl =
-    suggestTotal + spots.length > 0 ? (
+    suggestTotal + spots.length > 0 || rejected !== null ? (
       <StepNav
+        anchorRef={navRef}
         mode={mode}
         setMode={setStepMode}
         suggestTotal={suggestTotal}
@@ -698,7 +731,9 @@ function OpenDocument({ doc, ownWindow }: { doc: OpenedPdf; ownWindow: boolean }
         setSuggest={setSuggest}
         index={mode === 'stellen' ? markIndex : offerIndex < 0 ? null : offerIndex}
         total={mode === 'stellen' ? spots.length : ordered.length}
-        onStep={(step, at) => (mode === 'stellen' ? stepMark(step) : stepOffer(step, at))}
+        onPrimary={onPrimary}
+        rejected={rejected}
+        onRejected={() => setKernList(doc.id)}
       />
     ) : null;
   const zoomEls = (
@@ -968,6 +1003,33 @@ function OpenDocument({ doc, ownWindow }: { doc: OpenedPdf; ownWindow: boolean }
           onClose={() => setOffer(null)}
         />
       )}
+      {kernList === doc.id && rejected !== null && (
+        <KernRejected
+          anchorRef={navRef}
+          docName={doc.name}
+          items={rejectedItems}
+          onClose={() => setKernList(null)}
+          onShow={(suggestion) =>
+            jumpTo({
+              doc: doc.id,
+              page: suggestion.page,
+              start: suggestion.start,
+              text: suggestion.text,
+            })
+          }
+          onRestore={(suggestion) => {
+            restoreSuggestion(suggestion);
+            setKernList(null);
+            setOffer({ suggestion, ...navAt() });
+            jumpTo({
+              doc: doc.id,
+              page: suggestion.page,
+              start: suggestion.start,
+              text: suggestion.text,
+            });
+          }}
+        />
+      )}
       {naming !== null && (
         <PaintNamesDialog left={naming.left} top={naming.top} onClose={() => setNaming(null)} />
       )}
@@ -980,6 +1042,8 @@ const NO_HIT_LIST: readonly DocHit[] = [];
 const NO_EXTRA: readonly DocHighlightItem[] = [];
 const NO_IDS: readonly string[] = [];
 const NO_SUGGESTIONS: readonly DocSuggestion[] = [];
+const NO_REJECTED: readonly KernVerworfen[] = [];
+const ALL_SOURCES = { oz: true, menge: true, beton: true, text: true } as const;
 
 /** `ownWindow`: im eigenen Fenster hat die Leiste die Farbe der Kopfleiste (Issue #225). */
 export function DocumentView({ ownWindow = false }: { ownWindow?: boolean } = {}) {

@@ -233,12 +233,8 @@ export function LvFilesProvider({ children }: { children: ReactNode }) {
             notice(`${file.name}: Die Prüfung gehört zu einem anderen LV. Nicht übernommen.`);
             continue;
           }
+          // Die Erfolgsmeldung zeigt `KernNotice` (grün, mit „Ansehen“), nicht das Hinweisband.
           setKern(read);
-          notice(
-            `Prüfung aus Conocto:core geladen: ${read.gueltig} gültig, ` +
-              `${read.verworfen} verworfen in ${read.docs.size} PDFs. ` +
-              'Gilt bis zum Schließen des LV.',
-          );
         }
       });
     },

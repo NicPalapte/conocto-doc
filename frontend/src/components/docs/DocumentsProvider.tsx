@@ -38,13 +38,14 @@ import {
   type SuggestIndex,
   type SuggestPosition,
   type SuggestRules,
+  suggestionKey,
 } from '../../lib/docs/docSuggest';
 import { createSuggester, type Suggester } from '../../lib/docs/suggester';
 import { suggestRulesOf } from '../../lib/docs/suggestRules';
 import type { PositionIndex } from '../../lib/index/positionIndex';
 import { firstPageOf, isPdfFile, openPdf, PdfOpenError, type OpenedPdf } from '../../lib/docs/pdf';
 import { takeDocs } from '../../lib/docs/pendingDocs';
-import { applyKern, type KernPruefung } from '../../lib/docs/kernPruefung';
+import { applyKern, type KernPruefung, type KernVerworfen } from '../../lib/docs/kernPruefung';
 import { kindOfDoc, type DocKindOf, type DocSort } from '../../lib/docs/docList';
 import { guessDocKind, type DocKind, type DocKindGuess } from '@core';
 import { useRules } from '../../state/rules';
@@ -96,7 +97,20 @@ export interface DocumentsApi {
   readonly suggestions: ReadonlyMap<string, readonly DocSuggestion[]>;
   /** Prüfung aus Conocto:core, nur für diese Sitzung; `null`: keine geladen. */
   readonly kern: KernPruefung | null;
+  /** Setzt die Prüfung; eine neue zeigt die Meldung und vergisst „Doch vorschlagen“. */
   setKern: (kern: KernPruefung | null) => void;
+  /** Je Dokument die Vorschläge, die die Prüfung ausblendet (Übersicht „Vom Kern verworfen“). */
+  readonly kernDropped: ReadonlyMap<string, readonly KernVerworfen[]>;
+  /** „Doch vorschlagen“: holt einen verworfenen Vorschlag zurück, nur für diese Sitzung. */
+  restoreSuggestion: (suggestion: DocSuggestion) => void;
+  /** Dokument, dessen Übersicht „Vom Kern verworfen“ offen ist; `null`: keine. */
+  readonly kernList: string | null;
+  setKernList: (doc: string | null) => void;
+  /** Meldung nach dem Laden der Prüfung sichtbar. */
+  readonly kernNotice: boolean;
+  dismissKernNotice: () => void;
+  /** Aus der Meldung: zeigt das PDF mit verworfenen Vorschlägen und öffnet die Übersicht. */
+  showKernList: () => void;
   /** Welche Vorschläge gezeigt werden; Standard: alle. Gemerkt in den Notizen des LV. */
   readonly suggest: Readonly<Record<LinkSource, boolean>>;
   setSuggest: (source: LinkSource, on: boolean) => void;
@@ -173,6 +187,7 @@ function linesOf(items: ReadonlyArray<object>): PageLines {
 }
 const NO_FOUND = { needle: '', hits: NO_SEARCH_HITS };
 const NO_SUGGESTIONS: ReadonlyMap<string, readonly DocSuggestion[]> = new Map();
+const NO_KEYS: ReadonlySet<string> = new Set();
 
 export function DocumentsProvider({ children }: { children: ReactNode }) {
   const { lv, session, index, annotations, filter } = useViewer();
@@ -213,7 +228,21 @@ export function DocumentsProvider({ children }: { children: ReactNode }) {
   // schon beim Anzeigen des neuen LV stimmt: Ein sofort gewähltes PDF galt sonst als
   // „während des Lesens anderes LV geladen“ und verschwand still. Kommt nur ein weiteres
   // LV dazu (Entscheidung 0110), bleibt die Sitzung und die PDFs bleiben offen.
-  const [kern, setKern] = useState<KernPruefung | null>(null);
+  const [kern, setKernState] = useState<KernPruefung | null>(null);
+  // „Doch vorschlagen“ (`suggestionKey`): nur Sitzung, gilt nur für diese Prüfung.
+  const [restored, setRestored] = useState<ReadonlySet<string>>(NO_KEYS);
+  const [kernList, setKernList] = useState<string | null>(null);
+  const [kernNotice, setKernNotice] = useState(false);
+  const setKern = useCallback((next: KernPruefung | null): void => {
+    setKernState(next);
+    setRestored(NO_KEYS);
+    setKernList(null);
+    setKernNotice(next !== null);
+  }, []);
+  const dismissKernNotice = useCallback(() => setKernNotice(false), []);
+  const restoreSuggestion = useCallback((suggestion: DocSuggestion): void => {
+    setRestored((current) => new Set([...current, suggestionKey(suggestion)]));
+  }, []);
   const sessionRef = useRef(session);
   useLayoutEffect(() => {
     if (sessionRef.current === session) return;
@@ -230,7 +259,7 @@ export function DocumentsProvider({ children }: { children: ReactNode }) {
     setOverview(false);
     setGuesses(new Map());
     setKern(null);
-  }, [session]);
+  }, [session, setKern]);
   useEffect(
     () => () => {
       for (const doc of docsRef.current) void doc.pdf.loadingTask.destroy();
@@ -537,7 +566,10 @@ export function DocumentsProvider({ children }: { children: ReactNode }) {
   if (kern !== null && !kernFits) setKern(null);
   const activeKern = kernFits ? kern : null;
   const raw = wanted && suggested.index === suggestIndex ? suggested.byDoc : NO_SUGGESTIONS;
-  const suggestions = useMemo(() => applyKern(raw, activeKern, hashOf), [raw, activeKern, hashOf]);
+  const { suggestions, dropped: kernDropped } = useMemo(
+    () => applyKern(raw, activeKern, hashOf, restored),
+    [raw, activeKern, hashOf, restored],
+  );
 
   const documents = annotations.documents;
   const kindOf = useCallback(
@@ -550,6 +582,18 @@ export function DocumentsProvider({ children }: { children: ReactNode }) {
   );
 
   const active = docs.find((doc) => doc.id === activeId) ?? docs.at(-1) ?? null;
+  const showKernList = useCallback((): void => {
+    const target =
+      active !== null && kernDropped.has(active.id)
+        ? active.id
+        : ([...kernDropped.keys()].find((id) => docs.some((doc) => doc.id === id)) ?? null);
+    setKernNotice(false);
+    if (target === null) return;
+    setActiveId(target);
+    setOverview(false);
+    setKernList(target);
+    dispatch({ type: 'showPane', pane: 'doc' });
+  }, [active, kernDropped, docs, dispatch]);
   const api = useMemo<DocumentsApi>(
     () => ({
       docs,
@@ -573,6 +617,13 @@ export function DocumentsProvider({ children }: { children: ReactNode }) {
       suggestions,
       kern: activeKern,
       setKern,
+      kernDropped,
+      restoreSuggestion,
+      kernList,
+      setKernList,
+      kernNotice: kernNotice && activeKern !== null,
+      dismissKernNotice,
+      showKernList,
       suggest,
       setSuggest,
       offered,
@@ -607,6 +658,13 @@ export function DocumentsProvider({ children }: { children: ReactNode }) {
       pageText,
       suggestions,
       activeKern,
+      setKern,
+      kernDropped,
+      restoreSuggestion,
+      kernList,
+      kernNotice,
+      dismissKernNotice,
+      showKernList,
       suggest,
       setSuggest,
       offered,

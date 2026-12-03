@@ -2,7 +2,7 @@
 // Alle Dokumente, Texte und Positionen sind erfunden.
 
 import { describe, expect, it } from 'vitest';
-import type { DocSuggestion } from '../../src/lib/docs/docSuggest';
+import { suggestionKey, type DocSuggestion } from '../../src/lib/docs/docSuggest';
 import {
   applyKern,
   kernKey,
@@ -48,9 +48,28 @@ describe('readKernPruefung', () => {
       ]),
     );
     expect([...kern.sources]).toEqual(['oz']);
-    expect(kern.byKey.get(kernKey(DOK, 1, '01.02.\n0030', 'h1'))).toEqual(['verworfen', 'gueltig']);
+    const urteile = kern.byKey.get(kernKey(DOK, 1, '01.02.\n0030', 'h1')) ?? [];
+    expect(urteile.map((urteil) => urteil.status)).toEqual(['verworfen', 'gueltig']);
     expect([kern.gueltig, kern.verworfen]).toEqual([1, 2]);
     expect(kern.lv).toBe('lv0000000001');
+  });
+
+  it('liest Grund und Begründung; Unbekanntes und Leeres wird null', () => {
+    const kern = readKernPruefung(
+      datei([
+        { ...v(1, '1.2', 'h3', 'verworfen'), grund: 'kapitel', begruendung: ' ist ein Kapitel ' },
+        { ...v(2, '1.2', 'h3', 'verworfen'), grund: 'erfunden', begruendung: '  ' },
+        { ...v(3, '1.2', 'h3', 'verworfen'), grund: 'toString' },
+      ]),
+    );
+    const at = (seite: number) => kern.byKey.get(kernKey(DOK, seite, '1.2', 'h3'))?.[0];
+    expect(at(1)).toEqual({
+      status: 'verworfen',
+      grund: 'kapitel',
+      begruendung: 'ist ein Kapitel',
+    });
+    expect(at(2)).toEqual({ status: 'verworfen', grund: null, begruendung: null });
+    expect(at(3)?.grund).toBeNull();
   });
 
   it('lehnt fremde und kaputte Dateien mit Meldung ab', () => {
@@ -89,21 +108,54 @@ describe('applyKern', () => {
     ]),
   );
 
-  it('blendet Verworfenes aus und markiert Gültiges', () => {
+  it('blendet Verworfenes aus, liefert es mit Grund und markiert Gültiges', () => {
     const list = [oz(1, 10, '01.02.\n0030', 'n1'), oz(1, 40, '01.02.0040', 'n2')];
-    const out = applyKern(new Map([[DOK, list]]), kern, HASH).get(DOK);
-    expect(out).toEqual([{ ...list[0], kern: 'gueltig' }]);
+    const out = applyKern(new Map([[DOK, list]]), kern, HASH);
+    expect(out.suggestions.get(DOK)).toEqual([{ ...list[0], kern: 'gueltig' }]);
+    expect(out.dropped.get(DOK)).toEqual([{ suggestion: list[1], grund: null, begruendung: null }]);
+  });
+
+  it('liefert nur, was tatsächlich ausgeblendet ist, in Lesereihenfolge', () => {
+    const mit = readKernPruefung(
+      datei([
+        { ...v(2, '01.02.0040', 'h2', 'verworfen'), grund: 'datum' },
+        { ...v(1, '01.02.0040', 'h2', 'verworfen'), grund: 'norm', begruendung: 'Norm X' },
+        v(3, '01.02.0040', 'h2', 'verworfen'),
+        v(3, '01.02.0040', 'h2', 'gueltig', 1),
+      ]),
+    );
+    const list = [
+      oz(2, 5, '01.02.0040', 'n2'),
+      oz(1, 7, '01.02.0040', 'n2'),
+      oz(3, 1, '01.02.0040', 'n2'),
+      oz(3, 9, '01.02.0040', 'n2'),
+    ];
+    const out = applyKern(new Map([[DOK, list]]), mit, HASH);
+    expect(out.dropped.get(DOK)?.map((item) => [item.suggestion.page, item.grund])).toEqual([
+      [1, 'norm'],
+      [2, 'datum'],
+    ]);
+    expect(out.dropped.get(DOK)?.[0].begruendung).toBe('Norm X');
+    expect(out.suggestions.get(DOK)).toEqual([list[2], list[3]]);
+  });
+
+  it('„Doch vorschlagen“: zurückgeholte bleiben stehen, ohne Urteil des Kerns', () => {
+    const list = [oz(1, 40, '01.02.0040', 'n2')];
+    const restored = new Set([suggestionKey(list[0])]);
+    const out = applyKern(new Map([[DOK, list]]), kern, HASH, restored);
+    expect(out.suggestions.get(DOK)).toEqual(list);
+    expect(out.dropped.has(DOK)).toBe(false);
   });
 
   it('lässt gleiche Treffer einer Seite unberührt, wenn der Kern uneinig ist', () => {
     const list = [oz(2, 5, '1.2', 'n3'), oz(2, 50, '1.2', 'n3')];
-    expect(applyKern(new Map([[DOK, list]]), kern, HASH).get(DOK)).toEqual(list);
+    expect(applyKern(new Map([[DOK, list]]), kern, HASH).suggestions.get(DOK)).toEqual(list);
   });
 
   it('lässt Treffer unberührt, wenn Doc mehr oder weniger findet als der Kern', () => {
     const einig = readKernPruefung(datei([v(1, '01.02.0040', 'h2', 'verworfen')]));
     const list = [oz(1, 40, '01.02.0040', 'n2'), oz(1, 90, '01.02.0040', 'n2')];
-    expect(applyKern(new Map([[DOK, list]]), einig, HASH).get(DOK)).toEqual(list);
+    expect(applyKern(new Map([[DOK, list]]), einig, HASH).suggestions.get(DOK)).toEqual(list);
   });
 
   it('kennt Dokumente auch ohne Liste `dokumente`', () => {
@@ -111,7 +163,7 @@ describe('applyKern', () => {
       datei([v(1, '01.02.0040', 'h2', 'verworfen')], { dokumente: [] }),
     );
     const list = [oz(1, 40, '01.02.0040', 'n2')];
-    expect(applyKern(new Map([[DOK, list]]), ohne, HASH).get(DOK)).toEqual([]);
+    expect(applyKern(new Map([[DOK, list]]), ohne, HASH).suggestions.get(DOK)).toEqual([]);
   });
 
   it('lässt Unbekanntes, andere Arten und andere Dokumente unberührt', () => {
@@ -127,13 +179,15 @@ describe('applyKern', () => {
       [DOK, [fremd, menge]],
       ['anderes00001', [oz(1, 40, '01.02.0040', 'n2')]],
     ]);
-    const out = applyKern(byDoc, kern, HASH);
+    const out = applyKern(byDoc, kern, HASH).suggestions;
     expect(out.get(DOK)).toEqual([fremd, menge]);
     expect(out.get('anderes00001')).toEqual(byDoc.get('anderes00001'));
   });
 
   it('ohne Kern-Datei bleibt alles gleich', () => {
     const byDoc = new Map([[DOK, [oz(1, 40, '01.02.0040', 'n2')]]]);
-    expect(applyKern(byDoc, null, HASH)).toBe(byDoc);
+    const out = applyKern(byDoc, null, HASH);
+    expect(out.suggestions).toBe(byDoc);
+    expect(out.dropped.size).toBe(0);
   });
 });
