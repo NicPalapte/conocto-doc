@@ -28,7 +28,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { shownSuggestions, type DocSpot } from '../../lib/docs/docNotes';
+import { pendingSuggestions, shownSuggestions, type DocSpot } from '../../lib/docs/docNotes';
 import { aroundOf, docNeedleOf, hitsInKey, type DocHit } from '../../lib/docs/docSearch';
 import { searchKeyOf, type SearchKey } from '@core';
 import {
@@ -99,7 +99,7 @@ export interface DocumentsApi {
   readonly kern: KernPruefung | null;
   /** Setzt die Prüfung; eine neue zeigt die Meldung und vergisst „Doch vorschlagen“. */
   setKern: (kern: KernPruefung | null) => void;
-  /** Je Dokument die Vorschläge, die die Prüfung ausblendet (Übersicht „Vom Kern verworfen“). */
+  /** Je Dokument, was die Prüfung ausblendet und noch offen ist („Vom Kern verworfen“). */
   readonly kernDropped: ReadonlyMap<string, readonly KernVerworfen[]>;
   /** „Doch vorschlagen“: holt einen verworfenen Vorschlag zurück, nur für diese Sitzung. */
   restoreSuggestion: (suggestion: DocSuggestion) => void;
@@ -188,6 +188,7 @@ function linesOf(items: ReadonlyArray<object>): PageLines {
 const NO_FOUND = { needle: '', hits: NO_SEARCH_HITS };
 const NO_SUGGESTIONS: ReadonlyMap<string, readonly DocSuggestion[]> = new Map();
 const NO_KEYS: ReadonlySet<string> = new Set();
+const ALL_SOURCES = { oz: true, menge: true, beton: true, text: true } as const;
 
 export function DocumentsProvider({ children }: { children: ReactNode }) {
   const { lv, session, index, annotations, filter } = useViewer();
@@ -566,12 +567,23 @@ export function DocumentsProvider({ children }: { children: ReactNode }) {
   if (kern !== null && !kernFits) setKern(null);
   const activeKern = kernFits ? kern : null;
   const raw = wanted && suggested.index === suggestIndex ? suggested.byDoc : NO_SUGGESTIONS;
-  const { suggestions, dropped: kernDropped } = useMemo(
+  const { suggestions, dropped } = useMemo(
     () => applyKern(raw, activeKern, hashOf, restored),
     [raw, activeKern, hashOf, restored],
   );
 
   const documents = annotations.documents;
+  // Nur, was noch offen ist: abgelehnte oder schon verknüpfte Stellen zeigt die Übersicht nicht.
+  const kernDropped = useMemo(() => {
+    const out = new Map<string, readonly KernVerworfen[]>();
+    for (const [doc, items] of dropped) {
+      const open = items.filter(
+        (item) => pendingSuggestions(documents, doc, [item.suggestion], ALL_SOURCES).length > 0,
+      );
+      if (open.length > 0) out.set(doc, open);
+    }
+    return out;
+  }, [dropped, documents]);
   const kindOf = useCallback(
     (id: string): DocKindOf => kindOfDoc(id, documents, guesses),
     [documents, guesses],

@@ -698,16 +698,8 @@ function OpenDocument({ doc, ownWindow }: { doc: OpenedPdf; ownWindow: boolean }
       : spots.length === 0
         ? 'vorschlaege'
         : stepMode;
-  // Übersicht „Vom Kern verworfen“: nur, was die Prüfung hier ausblendet und noch offen ist.
-  const rejectedItems = useMemo(
-    () =>
-      (kernDropped.get(doc.id) ?? NO_REJECTED).filter(
-        (item) =>
-          pendingSuggestions(annotations.documents, doc.id, [item.suggestion], ALL_SOURCES).length >
-          0,
-      ),
-    [kernDropped, annotations.documents, doc.id],
-  );
+  // Übersicht „Vom Kern verworfen“: was die Prüfung hier ausblendet und noch offen ist.
+  const rejectedItems = kernDropped.get(doc.id) ?? NO_REJECTED;
   const rejected = kern !== null && kern.docs.has(doc.id) ? rejectedItems.length : null;
   const navAt = (): { left: number; top: number } => {
     const box = navRef.current?.getBoundingClientRect();
@@ -716,7 +708,11 @@ function OpenDocument({ doc, ownWindow }: { doc: OpenedPdf; ownWindow: boolean }
   const onPrimary = (at: { left: number; top: number }): void => {
     if (mode === 'stellen') stepMark(1);
     // Offene Karte: zurück zu ihrer Stelle; sonst beim ersten Vorschlag anfangen.
-    else if (ordered.length > 0) showSuggestion(offerIndex < 0 ? 0 : offerIndex, offer ?? at);
+    else if (ordered.length > 0)
+      showSuggestion(
+        offerIndex < 0 ? 0 : offerIndex,
+        offer === null ? at : { left: offer.left, top: offer.top },
+      );
   };
   const stepEl =
     suggestTotal + spots.length > 0 || rejected !== null ? (
@@ -1043,7 +1039,6 @@ const NO_EXTRA: readonly DocHighlightItem[] = [];
 const NO_IDS: readonly string[] = [];
 const NO_SUGGESTIONS: readonly DocSuggestion[] = [];
 const NO_REJECTED: readonly KernVerworfen[] = [];
-const ALL_SOURCES = { oz: true, menge: true, beton: true, text: true } as const;
 
 /** `ownWindow`: im eigenen Fenster hat die Leiste die Farbe der Kopfleiste (Issue #225). */
 export function DocumentView({ ownWindow = false }: { ownWindow?: boolean } = {}) {

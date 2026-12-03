@@ -188,7 +188,7 @@ describe('Vorschläge im Dokument', { timeout: 15_000 }, () => {
     leiste = screen.getByRole('dialog', { name: 'Vorschlag verknüpfen' });
     expect(within(leiste).getByText('2 / 2')).toBeInTheDocument();
     expect(within(leiste).getByText('001.003.0040')).toBeInTheDocument();
-    // Tipp auf den Knopf bei offener Karte: sie bleibt, kein Neustart bei 1 (Fehler 03.12.).
+    // Tipp auf den Knopf bei offener Karte: sie bleibt, das Blättern fängt nicht bei 1 an.
     fireEvent.mouseDown(within(schalter).getByRole('button', { name: '2 / 2' }));
     fireEvent.click(within(schalter).getByRole('button', { name: '2 / 2' }));
     leiste = screen.getByRole('dialog', { name: 'Vorschlag verknüpfen' });
