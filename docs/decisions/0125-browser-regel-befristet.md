@@ -1,4 +1,4 @@
-# NEU – Regel „Fachdaten verlassen den Browser nie“ ist befristet
+# DOC-0125 – Regel „Fachdaten verlassen den Browser nie“ ist befristet
 
 - **Status:** vorgeschlagen
 - **Datum:** 2026-12-03

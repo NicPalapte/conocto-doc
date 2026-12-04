@@ -134,6 +134,7 @@ Designsystem `DS-`). Neue Nummern vergibt erst der Bot nach dem Merge (0113).
 | 0122 | [Tour in drei Kapiteln, PDF-Teil erst mit PDF](0122-tour-in-kapiteln.md)                                       | akzeptiert                         | 2026-11-21 |
 | 0123 | [Claude hält Sperrzeit und Bot-Regeln technisch ein](0123-claude-automatisierung.md)                           | vorgeschlagen                      | 2026-12-02 |
 | 0124 | [Code-Review nur noch aus der Claude-Sitzung](0124-review-aus-der-sitzung.md)                                  | vorgeschlagen                      | 2026-12-02 |
+| 0125 | [Regel „Fachdaten verlassen den Browser nie“ ist befristet](0125-browser-regel-befristet.md)                   | vorgeschlagen                      | 2026-12-03 |
 
 ## Wann schreibe ich eine neue Datei?
 
