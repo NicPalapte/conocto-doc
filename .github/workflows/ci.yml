@@ -72,3 +72,36 @@ jobs:
         if: steps.check.outputs.exists == 'true'
         working-directory: frontend
         run: npm run build
+
+  # Browser-Tests (Playwright) auf Tablet-Breite mit Touch, hell und dunkel
+  # (Entscheidung neu-playwright-tests). Bericht nur bei rotem Test als Artefakt.
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Browser installieren
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: E2E
+        working-directory: frontend
+        run: npm run e2e
+
+      - name: Bericht bei Fehler
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: frontend/playwright-report
+          retention-days: 7
