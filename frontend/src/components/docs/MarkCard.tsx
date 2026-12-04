@@ -1,4 +1,4 @@
-// Karte im Modus „Verknüpfungen“ (Nico, 04.12.2026): wie die Vorschlagsleiste,
+// Karte im Modus „Verknüpfungen“: wie die Vorschlagsleiste,
 // aber für eigene Stellen. Kopf „Verknüpft · S. 14“ mit ‹ k / N ▾ ›, darunter je Position OZ
 // und Kurztext mit „Position zeigen“ und „Lösen“. Geblättert wird nur hier (auch ← →), nicht
 // im Kopf des Dokuments. Ein Klick daneben schließt die Karte; die Nummer bleibt.

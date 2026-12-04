@@ -2,12 +2,13 @@
 // Alle Dokumente, Texte und Positionen sind erfunden.
 
 import { describe, expect, it } from 'vitest';
-import { suggestionKey, type DocSuggestion } from '../../src/lib/docs/docSuggest';
+import { type DocSuggestion } from '../../src/lib/docs/docSuggest';
 import {
   applyKern,
   kernKey,
   KernFileError,
   readKernPruefung,
+  restoredKey,
 } from '../../src/lib/docs/kernPruefung';
 
 const DOK = 'dok000000001';
@@ -141,10 +142,18 @@ describe('applyKern', () => {
 
   it('„Doch vorschlagen“: zurückgeholte bleiben stehen, ohne Urteil des Kerns', () => {
     const list = [oz(1, 40, '01.02.0040', 'n2')];
-    const restored = new Set([suggestionKey(list[0])]);
+    const restored = new Set([restoredKey(DOK, list[0])]);
     const out = applyKern(new Map([[DOK, list]]), kern, HASH, restored);
     expect(out.suggestions.get(DOK)).toEqual(list);
     expect(out.dropped.has(DOK)).toBe(false);
+  });
+
+  it('„Doch vorschlagen“ gilt nur für das PDF, in dem es gewählt wurde', () => {
+    const list = [oz(1, 40, '01.02.0040', 'n2')];
+    const restored = new Set([restoredKey('anderes-pdf', list[0])]);
+    const out = applyKern(new Map([[DOK, list]]), kern, HASH, restored);
+    expect(out.suggestions.get(DOK)).toEqual([]);
+    expect(out.dropped.get(DOK)).toHaveLength(1);
   });
 
   it('lässt gleiche Treffer einer Seite unberührt, wenn der Kern uneinig ist', () => {

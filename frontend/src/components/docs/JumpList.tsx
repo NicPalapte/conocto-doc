@@ -1,4 +1,4 @@
-// Sprungliste (Nico, 04.12.2026): alle Verknüpfungen oder Vorschläge des PDFs,
+// Sprungliste: alle Verknüpfungen oder Vorschläge des PDFs,
 // nach Seite gegliedert, je Zeile OZ · Kurztext · Textanfang · Nummer. Die aktuelle Zeile steht
 // beim Öffnen mittig. Gezeichnet werden nur die sichtbaren Zeilen, damit 340 und mehr flüssig
 // bleiben. Ein Tipp springt hin und schließt die Liste; die Karte bleibt offen.

@@ -165,10 +165,15 @@ function urteilOf(urteile: readonly KernUrteil[] | undefined, count: number): Ke
 const NO_DROPPED: ReadonlyMap<string, readonly KernVerworfen[]> = new Map();
 const NO_RESTORED: ReadonlySet<string> = new Set();
 
+/** Schlüssel für „Doch vorschlagen“: mit Dokument, weil Seite und Anfang je PDF neu zählen. */
+export function restoredKey(doc: string, item: DocSuggestion): string {
+  return `${doc}|${suggestionKey(item)}`;
+}
+
 /**
  * Vorschläge nach der Prüfung des Kerns: verworfene fallen weg und stehen in `dropped`,
  * gültige tragen `kern: 'gueltig'`. `hashOf` ordnet der Knoten-ID den Positions-Hash zu.
- * `restored`: per „Doch vorschlagen“ zurückgeholte Vorschläge (`suggestionKey`), nur
+ * `restored`: per „Doch vorschlagen“ zurückgeholte Vorschläge (`restoredKey`), nur
  * Sitzung; sie bleiben ohne Urteil des Kerns stehen.
  */
 export function applyKern(
@@ -202,7 +207,7 @@ export function applyKern(
       const key = keyOf(item);
       const urteil = key === null ? null : urteilOf(kern.byKey.get(key), count.get(key) ?? 0);
       if (urteil?.status === 'verworfen') {
-        if (restored.has(suggestionKey(item))) kept.push(item);
+        if (restored.has(restoredKey(doc, item))) kept.push(item);
         else gone.push({ suggestion: item, grund: urteil.grund, begruendung: urteil.begruendung });
         continue;
       }

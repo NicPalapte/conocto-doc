@@ -1067,9 +1067,21 @@ function OpenDocument({ doc, ownWindow }: { doc: OpenedPdf; ownWindow: boolean }
           onUnlink={(id) => {
             const mark = spots[markIndex];
             dispatch({ type: 'docUnlink', spot: mark, id });
-            // Verschwindet die Stelle, rückt die nächste auf ihre Nummer: dorthin springen.
-            const next = spots[markIndex + 1] ?? spots[0];
-            if (mark.paint === null && mark.links.length === 1 && next !== mark) jumpTo(next);
+            // Eine Stelle ohne Farbe und Notiz verschwindet mit ihrer letzten Verknüpfung. Die
+            // Karte geht dann zur nächsten, ohne Stellen zu.
+            const vanishes =
+              mark.paint === null && mark.links.length === 1 && (mark.comments ?? []).length === 0;
+            if (!vanishes) return;
+            const rest = spots.filter((_, index) => index !== markIndex);
+            const nextIndex = markIndex < rest.length ? markIndex : 0;
+            const next = rest[nextIndex];
+            if (next === undefined) {
+              setMarkCard(null);
+              setMarkPick(null);
+              return;
+            }
+            setMarkPick({ key: spotKey(next), index: nextIndex, from: current });
+            jumpTo(next);
           }}
           onClose={() => setMarkCard(null)}
         />
@@ -1089,7 +1101,7 @@ function OpenDocument({ doc, ownWindow }: { doc: OpenedPdf; ownWindow: boolean }
             })
           }
           onRestore={(suggestion) => {
-            restoreSuggestion(suggestion);
+            restoreSuggestion(doc.id, suggestion);
             setKernList(null);
             setOffer({ suggestion, ...navAt() });
             jumpTo({

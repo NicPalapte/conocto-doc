@@ -1,9 +1,9 @@
 // Geteilter Knopf in der Kopfleiste des Dokuments (Issue #191, neu-kern-pruefung):
 // links „6 Vorschläge“ öffnet die Karte beim ersten Vorschlag (offen: „2 / 6“), im Modus
 // „Verknüpfungen“ die Karte zur Verknüpfung (`MarkCard`). Weitergeblättert wird nur auf der
-// Karte, gesprungen über ihre Liste hinter „k / N ▾“. Rechts ▾ das Menü: was durchgehen, Schalter je Art von
-// Vorschlag (OZ, Mengen, Beton, Entscheidung 0087), mit Prüfung aus Conocto:core die
-// Übersicht „Vom Kern verworfen“.
+// Karte, gesprungen über ihre Liste hinter „k / N ▾“. Rechts ▾ das Menü: was durchgehen,
+// Schalter je Art von Vorschlag (OZ, Mengen, Beton, Entscheidung 0087), mit Prüfung aus
+// Conocto:core die Übersicht „Vom Kern verworfen“.
 
 import { useCallback, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useDismiss } from '../common/useDismiss';

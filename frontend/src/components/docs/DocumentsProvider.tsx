@@ -38,14 +38,18 @@ import {
   type SuggestIndex,
   type SuggestPosition,
   type SuggestRules,
-  suggestionKey,
 } from '../../lib/docs/docSuggest';
 import { createSuggester, type Suggester } from '../../lib/docs/suggester';
 import { suggestRulesOf } from '../../lib/docs/suggestRules';
 import type { PositionIndex } from '../../lib/index/positionIndex';
 import { firstPageOf, isPdfFile, openPdf, PdfOpenError, type OpenedPdf } from '../../lib/docs/pdf';
 import { takeDocs } from '../../lib/docs/pendingDocs';
-import { applyKern, type KernPruefung, type KernVerworfen } from '../../lib/docs/kernPruefung';
+import {
+  applyKern,
+  restoredKey,
+  type KernPruefung,
+  type KernVerworfen,
+} from '../../lib/docs/kernPruefung';
 import { kindOfDoc, type DocKindOf, type DocSort } from '../../lib/docs/docList';
 import { guessDocKind, type DocKind, type DocKindGuess } from '@core';
 import { useRules } from '../../state/rules';
@@ -102,7 +106,7 @@ export interface DocumentsApi {
   /** Je Dokument, was die Prüfung ausblendet und noch offen ist („Vom Kern verworfen“). */
   readonly kernDropped: ReadonlyMap<string, readonly KernVerworfen[]>;
   /** „Doch vorschlagen“: holt einen verworfenen Vorschlag zurück, nur für diese Sitzung. */
-  restoreSuggestion: (suggestion: DocSuggestion) => void;
+  restoreSuggestion: (doc: string, suggestion: DocSuggestion) => void;
   /** Dokument, dessen Übersicht „Vom Kern verworfen“ offen ist; `null`: keine. */
   readonly kernList: string | null;
   setKernList: (doc: string | null) => void;
@@ -230,7 +234,7 @@ export function DocumentsProvider({ children }: { children: ReactNode }) {
   // „während des Lesens anderes LV geladen“ und verschwand still. Kommt nur ein weiteres
   // LV dazu (Entscheidung 0110), bleibt die Sitzung und die PDFs bleiben offen.
   const [kern, setKernState] = useState<KernPruefung | null>(null);
-  // „Doch vorschlagen“ (`suggestionKey`): nur Sitzung, gilt nur für diese Prüfung.
+  // „Doch vorschlagen“ (`restoredKey`): nur Sitzung, gilt nur für diese Prüfung.
   const [restored, setRestored] = useState<ReadonlySet<string>>(NO_KEYS);
   const [kernList, setKernList] = useState<string | null>(null);
   const [kernNotice, setKernNotice] = useState(false);
@@ -241,8 +245,8 @@ export function DocumentsProvider({ children }: { children: ReactNode }) {
     setKernNotice(next !== null);
   }, []);
   const dismissKernNotice = useCallback(() => setKernNotice(false), []);
-  const restoreSuggestion = useCallback((suggestion: DocSuggestion): void => {
-    setRestored((current) => new Set([...current, suggestionKey(suggestion)]));
+  const restoreSuggestion = useCallback((doc: string, suggestion: DocSuggestion): void => {
+    setRestored((current) => new Set([...current, restoredKey(doc, suggestion)]));
   }, []);
   const sessionRef = useRef(session);
   useLayoutEffect(() => {

@@ -10,6 +10,9 @@ export function KernNotice() {
   const { kern, kernDropped, showKernList, dismissKernNotice } = documents;
   const hidden = [...kernDropped.values()].reduce((sum, list) => sum + list.length, 0);
   const pdfs = kern.docs.size === 1 ? '1 PDF' : `${kern.docs.size} PDFs`;
+  // Die Prüfung wirkt nur in offenen PDFs; sonst wirkt „0 verworfen“ wie ein Fehler.
+  const open = documents.docs.filter((doc) => kern.docs.has(doc.id)).length;
+  const openText = open === kern.docs.size ? '' : `, davon ${open} offen`;
   return (
     <section
       role="status"
@@ -21,7 +24,8 @@ export function KernNotice() {
       </span>
       <span className="min-w-0 flex-1">
         Prüfung aus Conocto:core geladen: {kern.gueltig} gültig, {kern.verworfen} verworfen in{' '}
-        {pdfs}. Gilt bis zum Schließen des LV.
+        {pdfs}
+        {openText}. Gilt bis zum Schließen des LV.
       </span>
       {hidden > 0 && (
         <button
