@@ -36,8 +36,8 @@ GAEB-DA-XML-Parser hinter `GaebParser`.
 
 ## Architektur (nicht verhandelbar)
 - Kein Backend, keine DB, kein Login. Parsen, Klassifizieren, Filtern, Rendern im Browser.
-  Fachdaten verlassen den Browser nie. Bei Zweifel, ob ein Feature einen Server braucht:
-  nachfragen.
+  Fachdaten verlassen den Browser nie (gilt vorerst, `neu-browser-regel-befristet`). Bei
+  Zweifel, ob ein Feature einen Server braucht: nachfragen.
 - Erlaubt: statische Fremd-Assets (Fonts, npm, CDN), lokale Downloads als Blob, Browser-Druck.
   Schriften nur über `@conocto/design/fonts` (im Bundle), kein Aufruf an Google Fonts.
 - Verboten: `localStorage`/`sessionStorage`/Cookies für Fachdaten. UI-Zustand nur in
