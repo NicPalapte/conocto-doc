@@ -1,6 +1,7 @@
 // LVs in der laufenden Sitzung dazunehmen und schließen (Entscheidung 0110). Ein Weg für
 // das Logo-Menü „Dokument hinzufügen…", das Ablegen auf der App und den Bereich
-// „Dokument": PDFs gehen an `DocumentsProvider`, GAEB-Dateien kommen als weiteres LV dazu.
+// „Dokument": PDFs gehen an `DocumentsProvider`, GAEB-Dateien kommen als weiteres LV dazu,
+// eine Prüfung aus Conocto:core (`*.json`) gilt für die Vorschläge der Sitzung.
 //
 // Ein LV dazu oder weg rechnet den Baum aus allen Quellen neu (Parser, Klassifizierung,
 // Prüfung, Beziehungen über alle LVs). Notizen wandern über den Positions-Hash mit
@@ -19,6 +20,7 @@ import type { ReactNode } from 'react';
 import { fileExtension, GAEB_ENDUNGEN, isGaebExtension } from '@core';
 import { carryOver, positionMoves } from '../../lib/annotations';
 import { isPdfFile } from '../../lib/docs/pdf';
+import { KernFileError, readKernPruefung } from '../../lib/docs/kernPruefung';
 import { saveProject } from '../../lib/persist/project';
 import {
   loadLvsFromBytes,
@@ -37,15 +39,20 @@ import { useDocuments } from './DocumentsProvider';
 export const MANY_FILES = 8;
 export const MANY_POSITIONS = 10_000;
 
-/** Dateidialog „Dokument hinzufügen…": PDF und GAEB, in beiden Schreibweisen der Endung. */
-export const DOCUMENT_ACCEPT = ['pdf', ...GAEB_ENDUNGEN]
+/** Dateidialog „Dokument hinzufügen…": PDF, GAEB und Kern-Prüfung, beide Schreibweisen. */
+export const DOCUMENT_ACCEPT = ['pdf', ...GAEB_ENDUNGEN, 'json']
   .flatMap((endung) => [`.${endung}`, `.${endung.toUpperCase()}`])
   .concat('application/pdf')
   .join(',');
 
-/** PDF oder GAEB (x81–x86, xml), erkannt an Typ bzw. Endung. */
+/** Prüfung aus Conocto:core (`bauonto export-doc`), erkannt an der Endung. */
+export function isKernFile(file: File): boolean {
+  return fileExtension(file.name) === 'json';
+}
+
+/** PDF, GAEB (x81–x86, xml) oder Kern-Prüfung, erkannt an Typ bzw. Endung. */
 export function isDocumentFile(file: File): boolean {
-  return isPdfFile(file) || isGaebExtension(fileExtension(file.name));
+  return isPdfFile(file) || isGaebExtension(fileExtension(file.name)) || isKernFile(file);
 }
 
 export interface LvFilesValue {
@@ -84,7 +91,7 @@ export function nextKeys(used: readonly string[], count: number): string[] {
 export function LvFilesProvider({ children }: { children: ReactNode }) {
   const viewer = useViewer();
   const dispatch = useViewerDispatch();
-  const { openFiles } = useDocuments();
+  const { openFiles, setKern } = useDocuments();
   const [busy, setBusy] = useState(false);
   // Aktueller Stand für die asynchronen Schritte; der Render-Wert wäre nach `await` alt.
   const latest = useRef<ViewerState>(viewer);
@@ -168,38 +175,70 @@ export function LvFilesProvider({ children }: { children: ReactNode }) {
       const gaeb = files.filter(
         (file) => !isPdfFile(file) && isGaebExtension(fileExtension(file.name)),
       );
+      const kern = files.filter((file) => !isPdfFile(file) && isKernFile(file));
       const other = files.filter((file) => !isDocumentFile(file));
       if (other.length > 0) {
         notice(
           `Nicht gelesen: ${other.map((file) => file.name).join(', ')}. ` +
-            'Erwartet werden PDF oder GAEB (.x81 bis .x86, .xml).',
+            'Erwartet werden PDF, GAEB (.x81 bis .x86, .xml) oder eine Prüfung aus Conocto:core.',
         );
       }
       if (pdfs.length > 0) void openFiles(pdfs);
-      if (gaeb.length === 0) return;
-      await enqueue(async () => {
-        const { sources, lv } = latest.current;
-        // Ohne Bytes des offenen LV (Test ohne Datei) lässt sich nichts dazurechnen.
-        if (lv === null || sources.length === 0) return;
-        const keys = nextKeys(
-          sources.map((source) => source.key),
-          gaeb.length,
-        );
-        const added: LvSource[] = [];
-        for (const [i, file] of gaeb.entries()) {
-          try {
-            added.push({ key: keys[i], fileName: file.name, bytes: await readLvFile(file) });
-          } catch (cause) {
-            notice(cause instanceof LVLoadError ? cause.message : UNEXPECTED_FAILURE);
+      if (gaeb.length > 0) {
+        await enqueue(async () => {
+          const { sources, lv } = latest.current;
+          // Ohne Bytes des offenen LV (Test ohne Datei) lässt sich nichts dazurechnen.
+          if (lv === null || sources.length === 0) return;
+          const keys = nextKeys(
+            sources.map((source) => source.key),
+            gaeb.length,
+          );
+          const added: LvSource[] = [];
+          for (const [i, file] of gaeb.entries()) {
+            try {
+              added.push({ key: keys[i], fileName: file.name, bytes: await readLvFile(file) });
+            } catch (cause) {
+              notice(cause instanceof LVLoadError ? cause.message : UNEXPECTED_FAILURE);
+            }
           }
+          if (added.length === 0) return;
+          const result = await rebuild([...sources, ...added]);
+          if (result !== null && result.sources.length > sources.length)
+            countEvent('lv-hinzugefuegt');
+        });
+      }
+      // In der Warteschlange nach allen LVs, auch aus früheren Auswahlen: eine Prüfung für ein
+      // gerade dazukommendes LV passt dann schon. Mehrere Prüfungen: die zuletzt gewählte gilt.
+      if (kern.length === 0) return;
+      await enqueue(async () => {
+        for (const file of kern) {
+          const session = latest.current.session;
+          let read;
+          try {
+            read = readKernPruefung(await file.text());
+          } catch (cause) {
+            notice(
+              cause instanceof KernFileError
+                ? `${file.name}: ${cause.message}`
+                : UNEXPECTED_FAILURE,
+            );
+            continue;
+          }
+          // Inzwischen ein anderes Projekt geöffnet: die Prüfung gehört nicht dazu.
+          if (latest.current.session !== session) return;
+          const lvIds = (latest.current.lv?.files ?? []).flatMap((lv) =>
+            lv.fileId === null ? [] : [lv.fileId],
+          );
+          if (read.lv !== null && lvIds.length > 0 && !lvIds.includes(read.lv)) {
+            notice(`${file.name}: Die Prüfung gehört zu einem anderen LV. Nicht übernommen.`);
+            continue;
+          }
+          // Die Erfolgsmeldung zeigt `KernNotice` (grün, mit „Ansehen“), nicht das Hinweisband.
+          setKern(read);
         }
-        if (added.length === 0) return;
-        const result = await rebuild([...sources, ...added]);
-        if (result !== null && result.sources.length > sources.length)
-          countEvent('lv-hinzugefuegt');
       });
     },
-    [enqueue, notice, openFiles, rebuild],
+    [enqueue, notice, openFiles, rebuild, setKern],
   );
 
   const removeLv = useCallback(

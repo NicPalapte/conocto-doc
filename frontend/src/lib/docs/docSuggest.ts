@@ -112,6 +112,8 @@ export interface DocSuggestion {
   readonly sorte?: { readonly key: string; readonly matches: number; readonly pdf?: string };
   /** Beginn des Satzes im Seitentext, für „ein Vorschlag je Position und Satz“. */
   readonly sentence?: number;
+  /** Conocto:core hat den Vorschlag geprüft und für gültig befunden (`kernPruefung.ts`). */
+  readonly kern?: 'gueltig';
 }
 
 export { SENTENCE_REACH } from '@core';

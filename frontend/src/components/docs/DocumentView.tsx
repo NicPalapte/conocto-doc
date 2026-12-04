@@ -30,7 +30,10 @@ import { KindDot } from './DocKindChip';
 import { THUMB_WIDTH } from '../../lib/docs/thumbnail';
 import { PdfPage, type PageSize } from './PdfPage';
 import { SuggestBar } from './SuggestBar';
+import { MarkCard } from './MarkCard';
+import { snippetOf, type JumpRow } from '../../lib/docs/jumpList';
 import { StepNav, type StepMode } from './StepNav';
+import { KernRejected } from './KernRejected';
 import { MoreMenu } from './MoreMenu';
 import { usePlanMeasuring } from './usePlanMeasuring';
 import type { DocHighlightItem } from './docHighlights';
@@ -52,6 +55,7 @@ import {
   nextMarkIndex,
   wholeDocSpot,
   pendingSuggestions,
+  spotKey,
   steppableMarks,
   type DocMark,
   type DocSpot,
@@ -63,6 +67,7 @@ import {
   type DocSuggestion,
 } from '../../lib/docs/docSuggest';
 import type { OpenedPdf } from '../../lib/docs/pdf';
+import type { KernVerworfen } from '../../lib/docs/kernPruefung';
 import type { DocHit } from '../../lib/docs/docSearch';
 import { useViewer, useViewerDispatch } from '../../state/viewer';
 
@@ -201,6 +206,11 @@ function OpenDocument({ doc, ownWindow }: { doc: OpenedPdf; ownWindow: boolean }
     suggest,
     setSuggest,
     setOffered,
+    kern,
+    kernDropped,
+    restoreSuggestion,
+    kernList,
+    setKernList,
   } = useDocuments();
   const { annotations, index } = useViewer();
   const dispatch = useViewerDispatch();
@@ -216,11 +226,23 @@ function OpenDocument({ doc, ownWindow }: { doc: OpenedPdf; ownWindow: boolean }
   // Notiz an einer Stelle (Entscheidung 0111).
   const [noting, setNoting] = useState<{ spot: DocSpot; left: number; top: number } | null>(null);
   const [naming, setNaming] = useState<{ left: number; top: number } | null>(null);
-  const [offer, setOffer] = useState<{
+  const [chosenOffer, setOffer] = useState<{
     suggestion: DocSuggestion;
     left: number;
     top: number;
   } | null>(null);
+  // Neue Vorschläge (z. B. Prüfung aus Conocto:core geladen): die Leiste zeigt den neuen
+  // Stand ihres Vorschlags; gibt es ihn nicht mehr, ist sie zu.
+  const offer = useMemo(() => {
+    if (chosenOffer === null) return null;
+    const now = (suggestions.get(doc.id) ?? []).find((item) =>
+      sameSuggestion(item, chosenOffer.suggestion),
+    );
+    if (now === undefined) return null;
+    return now === chosenOffer.suggestion ? chosenOffer : { ...chosenOffer, suggestion: now };
+  }, [chosenOffer, suggestions, doc.id]);
+  // Erst wenn die Vorschläge des Dokuments da sind: während der Rechnung fehlen alle kurz.
+  if (chosenOffer !== null && offer === null && suggestions.has(doc.id)) setOffer(null);
   // Die Positionskarte markiert, was zum offenen Vorschlag passt (Entscheidung 0108).
   const offered = offer?.suggestion ?? null;
   useEffect(() => {
@@ -283,6 +305,7 @@ function OpenDocument({ doc, ownWindow }: { doc: OpenedPdf; ownWindow: boolean }
     offer === null ? -1 : ordered.findIndex((item) => sameSuggestion(item, offer.suggestion));
   const showSuggestion = (index: number, at: { left: number; top: number }): void => {
     const suggestion = ordered[index];
+    setMarkCard(null);
     setOffer({ suggestion, ...at });
     jumpTo({ doc: doc.id, page: suggestion.page, start: suggestion.start, text: suggestion.text });
   };
@@ -600,6 +623,21 @@ function OpenDocument({ doc, ownWindow }: { doc: OpenedPdf; ownWindow: boolean }
     const slot = index.slotOf.get(id);
     return slot === undefined ? null : index.nodes[slot].position;
   };
+  const suggestRows = useMemo(
+    (): JumpRow[] =>
+      ordered.map((suggestion, at) => {
+        const slot = index.slotOf.get(suggestion.id);
+        const position = slot === undefined ? null : index.nodes[slot].position;
+        return {
+          nr: at + 1,
+          page: suggestion.page,
+          oz: position?.oz ?? '?',
+          title: position?.shortText ?? '',
+          snippet: snippetOf(suggestion.text),
+        };
+      }),
+    [ordered, index],
+  );
 
   // Stabil, damit `PdfPage` (memo) beim Scrollen nicht alle Seiten neu rendert.
   const badge = useCallback(
@@ -632,20 +670,26 @@ function OpenDocument({ doc, ownWindow }: { doc: OpenedPdf; ownWindow: boolean }
   // Vor/zurück durch die eigenen Stellen dieses PDFs (Issue #191): angestrichen oder verknüpft,
   // in Lesereihenfolge. Ohne letzte Wahl geht es von der aktuellen Seite aus.
   // `from`: Seite beim Sprung — bis der Sprung angekommen ist, gilt die Wahl weiter.
-  const [markPick, setMarkPick] = useState<{ index: number; from: number } | null>(null);
-  const [seenMarks, setSeenMarks] = useState(marks);
-  if (seenMarks !== marks) {
-    setSeenMarks(marks);
-    setMarkPick(null);
-  }
-  const spots = steppableMarks(marks);
+  // Gemerkt wird die Stelle selbst (`key`), nicht nur die Nummer: „Lösen“ oder eine neue
+  // Verknüpfung davor ändert die Liste, die Karte bleibt trotzdem bei ihrer Stelle. Ist die
+  // Stelle weg, gilt die alte Nummer, also die nächste.
+  const [markPick, setMarkPick] = useState<{ key: string; index: number; from: number } | null>(
+    null,
+  );
+  const [markCard, setMarkCard] = useState<{ left: number; top: number } | null>(null);
+  const spots = useMemo(() => steppableMarks(marks), [marks]);
+  const keyed = markPick === null ? -1 : spots.findIndex((spot) => spotKey(spot) === markPick.key);
+  const pickIndex =
+    markPick === null ? null : keyed >= 0 ? keyed : Math.min(markPick.index, spots.length - 1);
+  const pickedSpot = pickIndex === null || pickIndex < 0 ? undefined : spots[pickIndex];
   // Nach eigenem Blättern passt die letzte Wahl nicht mehr zur Seite — dann von der Seite aus.
-  const pickedSpot = markPick === null ? undefined : spots[markPick.index];
+  // Bei offener Karte gilt sie weiter, sie zeigt ja die Stelle.
   const markIndex =
     markPick !== null &&
+    pickIndex !== null &&
     pickedSpot !== undefined &&
-    (pickedSpot.page === current || markPick.from === current)
-      ? markPick.index
+    (markCard !== null || pickedSpot.page === current || markPick.from === current)
+      ? pickIndex
       : null;
   // Das ganze Dokument mit Positionen verknüpfen (Issue #191, Entscheidung 0099).
   const wholeLinks = marks.find(isWholeDoc)?.links ?? NO_IDS;
@@ -662,21 +706,69 @@ function OpenDocument({ doc, ownWindow }: { doc: OpenedPdf; ownWindow: boolean }
       {wholeLinks.length > 0 ? `Dokument verknüpft · ${wholeLinks.length}` : 'Dokument verknüpfen'}
     </button>
   );
+  const showMark = (index: number): void => {
+    const spot = spots[index];
+    if (spot === undefined) return;
+    setMarkPick({ key: spotKey(spot), index, from: current });
+    jumpTo(spot);
+  };
   const stepMark = (step: 1 | -1): void => {
     const next = nextMarkIndex(spots, current, markIndex, step);
-    if (next === null) return;
-    setMarkPick({ index: next, from: current });
-    jumpTo(spots[next]);
+    if (next !== null) showMark(next);
   };
-  // Ein Blätterer für Vorschläge oder eigene Stellen. Gibt es nur
-  // eines von beiden, geht er das durch; die Wahl gilt, solange dieses PDF offen ist.
+  // Geteilter Knopf für Vorschläge oder eigene Stellen. Gibt es nur eines von beiden, geht
+  // er das durch; die Wahl gilt, solange dieses PDF offen ist. Vorschläge blättert die Karte.
   const [stepMode, setStepMode] = useState<StepMode>('vorschlaege');
+  const navRef = useRef<HTMLSpanElement>(null);
   const suggestTotal = counts.oz + counts.menge + counts.beton;
   const mode: StepMode =
-    suggestTotal === 0 ? 'stellen' : spots.length === 0 ? 'vorschlaege' : stepMode;
+    suggestTotal === 0 && spots.length > 0
+      ? 'stellen'
+      : spots.length === 0
+        ? 'vorschlaege'
+        : stepMode;
+  // Übersicht „Vom Kern verworfen“: was die Prüfung hier ausblendet und noch offen ist.
+  const rejectedItems = kernDropped.get(doc.id) ?? NO_REJECTED;
+  const rejected = kern !== null && kern.docs.has(doc.id) ? rejectedItems.length : null;
+  const navAt = (): { left: number; top: number } => {
+    const box = navRef.current?.getBoundingClientRect();
+    return box === undefined ? { left: 0, top: 0 } : { left: box.left, top: box.bottom + 4 };
+  };
+  const onPrimary = (at: { left: number; top: number }): void => {
+    // Karte bei der gewählten Stelle, sonst bei der ersten; geblättert wird auf der Karte.
+    if (mode === 'stellen') {
+      setOffer(null);
+      setMarkCard(markCard ?? at);
+      showMark(markIndex ?? 0);
+    }
+    // Offene Karte: zurück zu ihrer Stelle; sonst beim ersten Vorschlag anfangen.
+    else if (ordered.length > 0)
+      showSuggestion(
+        offerIndex < 0 ? 0 : offerIndex,
+        offer === null ? at : { left: offer.left, top: offer.top },
+      );
+  };
+  const markRows = useMemo(
+    (): JumpRow[] =>
+      spots.map((spot, at) => {
+        const first = spot.links[0];
+        const slot = first === undefined ? undefined : index.slotOf.get(first);
+        const position = slot === undefined ? null : index.nodes[slot].position;
+        const more = spot.links.length > 1 ? ` +${spot.links.length - 1}` : '';
+        return {
+          nr: at + 1,
+          page: spot.page,
+          oz: first === undefined ? '–' : `${position?.oz ?? '?'}${more}`,
+          title: first === undefined ? 'angestrichen' : (position?.shortText ?? ''),
+          snippet: snippetOf(spot.text),
+        };
+      }),
+    [spots, index],
+  );
   const stepEl =
-    suggestTotal + spots.length > 0 ? (
+    suggestTotal + spots.length > 0 || rejected !== null ? (
       <StepNav
+        anchorRef={navRef}
         mode={mode}
         setMode={setStepMode}
         suggestTotal={suggestTotal}
@@ -686,7 +778,9 @@ function OpenDocument({ doc, ownWindow }: { doc: OpenedPdf; ownWindow: boolean }
         setSuggest={setSuggest}
         index={mode === 'stellen' ? markIndex : offerIndex < 0 ? null : offerIndex}
         total={mode === 'stellen' ? spots.length : ordered.length}
-        onStep={(step, at) => (mode === 'stellen' ? stepMark(step) : stepOffer(step, at))}
+        onPrimary={onPrimary}
+        rejected={rejected}
+        onRejected={() => setKernList(doc.id)}
       />
     ) : null;
   const zoomEls = (
@@ -910,6 +1004,8 @@ function OpenDocument({ doc, ownWindow }: { doc: OpenedPdf; ownWindow: boolean }
           top={offer.top}
           place={offerIndex < 0 ? null : { index: offerIndex, total: ordered.length }}
           onStep={(step) => stepOffer(step, { left: offer.left, top: offer.top })}
+          jumpRows={suggestRows}
+          onJump={(nr) => showSuggestion(nr - 1, { left: offer.left, top: offer.top })}
           bounds={scroller}
           onLink={() => {
             const { suggestion } = offer;
@@ -956,6 +1052,67 @@ function OpenDocument({ doc, ownWindow }: { doc: OpenedPdf; ownWindow: boolean }
           onClose={() => setOffer(null)}
         />
       )}
+      {markCard !== null && mode === 'stellen' && markIndex !== null && (
+        <MarkCard
+          mark={spots[markIndex]}
+          index={markIndex}
+          total={spots.length}
+          left={markCard.left}
+          top={markCard.top}
+          positionOf={positionOf}
+          rows={markRows}
+          onStep={stepMark}
+          onJump={(nr) => showMark(nr - 1)}
+          onShow={(id) => jumpToPosition(id, { stayInView: true })}
+          onUnlink={(id) => {
+            const mark = spots[markIndex];
+            dispatch({ type: 'docUnlink', spot: mark, id });
+            // Eine Stelle ohne Farbe und Notiz verschwindet mit ihrer letzten Verknüpfung. Die
+            // Karte geht dann zur nächsten, ohne Stellen zu.
+            const vanishes =
+              mark.paint === null && mark.links.length === 1 && (mark.comments ?? []).length === 0;
+            if (!vanishes) return;
+            const rest = spots.filter((_, index) => index !== markIndex);
+            const nextIndex = markIndex < rest.length ? markIndex : 0;
+            const next = rest[nextIndex];
+            if (next === undefined) {
+              setMarkCard(null);
+              setMarkPick(null);
+              return;
+            }
+            setMarkPick({ key: spotKey(next), index: nextIndex, from: current });
+            jumpTo(next);
+          }}
+          onClose={() => setMarkCard(null)}
+        />
+      )}
+      {kernList === doc.id && rejected !== null && (
+        <KernRejected
+          anchorRef={navRef}
+          docName={doc.name}
+          items={rejectedItems}
+          onClose={() => setKernList(null)}
+          onShow={(suggestion) =>
+            jumpTo({
+              doc: doc.id,
+              page: suggestion.page,
+              start: suggestion.start,
+              text: suggestion.text,
+            })
+          }
+          onRestore={(suggestion) => {
+            restoreSuggestion(doc.id, suggestion);
+            setKernList(null);
+            setOffer({ suggestion, ...navAt() });
+            jumpTo({
+              doc: doc.id,
+              page: suggestion.page,
+              start: suggestion.start,
+              text: suggestion.text,
+            });
+          }}
+        />
+      )}
       {naming !== null && (
         <PaintNamesDialog left={naming.left} top={naming.top} onClose={() => setNaming(null)} />
       )}
@@ -968,6 +1125,7 @@ const NO_HIT_LIST: readonly DocHit[] = [];
 const NO_EXTRA: readonly DocHighlightItem[] = [];
 const NO_IDS: readonly string[] = [];
 const NO_SUGGESTIONS: readonly DocSuggestion[] = [];
+const NO_REJECTED: readonly KernVerworfen[] = [];
 
 /** `ownWindow`: im eigenen Fenster hat die Leiste die Farbe der Kopfleiste (Issue #225). */
 export function DocumentView({ ownWindow = false }: { ownWindow?: boolean } = {}) {
