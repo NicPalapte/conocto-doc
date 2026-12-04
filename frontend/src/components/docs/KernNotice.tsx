@@ -23,8 +23,8 @@ export function KernNotice() {
         ✓
       </span>
       <span className="min-w-0 flex-1">
-        Prüfung aus Conocto:core geladen: {kern.gueltig} gültig, {kern.verworfen} verworfen in{' '}
-        {pdfs}
+        Prüfung aus Conocto:core geladen: {kern.gueltig} gültig, {kern.verworfen} verworfen
+        {kern.eigene.length > 0 && `, ${kern.eigene.length} eigene Vorschläge`} in {pdfs}
         {openText}. Gilt bis zum Schließen des LV.
       </span>
       {hidden > 0 && (

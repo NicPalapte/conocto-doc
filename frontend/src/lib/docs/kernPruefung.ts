@@ -1,9 +1,18 @@
 // Prüfung der Vorschläge durch Conocto:core (Datei `conocto-kern-pruefung-v1`,
 // `bauonto export-doc`). Der Kern findet dieselben OZ-Treffer wie `findOz` und sagt je
-// Treffer „gültig“ oder „verworfen“. Hier wird nur gefiltert und markiert: kein Vorschlag
-// entsteht neu, und was der Kern nicht kennt, bleibt wie es ist.
+// Treffer „gültig“ oder „verworfen“. Hier wird nur gefiltert und markiert, und was der Kern
+// nicht kennt, bleibt wie es ist.
+// Dazu Vorschläge, die der Kern selbst gefunden hat (`herkunft: kern`, CORE-0015): Doc sucht
+// nur ihren Text auf der Seite wieder und zeigt sie an; der Vergleich kommt fertig vom Kern.
 
-import { suggestionKey, type DocSuggestion, type LinkSource } from './docSuggest';
+import {
+  suggestionKey,
+  type DocSuggestion,
+  type KernAbweichung,
+  type KernBefund,
+  type KernVergleich,
+  type LinkSource,
+} from './docSuggest';
 
 export const KERN_SCHEMA = 'conocto-kern-pruefung-v1';
 
@@ -49,6 +58,19 @@ export interface KernErgebnis {
   readonly dropped: ReadonlyMap<string, readonly KernVerworfen[]>;
 }
 
+/** Vorschlag, den der Kern selbst gefunden hat; die Stelle im PDF.js-Text fehlt noch. */
+export interface KernEigener {
+  readonly doc: string;
+  readonly page: number;
+  /** Text der Angabe, wie pdfium ihn liest. */
+  readonly text: string;
+  /** Positions-Hash `conocto-pos-v1`. */
+  readonly hash: string;
+  /** Wievielter Treffer dieses Texts für diese Position auf der Seite, ab 0. */
+  readonly nr: number;
+  readonly vergleich: KernVergleich;
+}
+
 export interface KernPruefung {
   /** Datei-ID des LV, für das der Kern geprüft hat (`fileIdOf`); `null`, wenn sie fehlt. */
   readonly lv: string | null;
@@ -60,6 +82,8 @@ export interface KernPruefung {
   readonly byKey: ReadonlyMap<string, readonly KernUrteil[]>;
   readonly gueltig: number;
   readonly verworfen: number;
+  /** Eigene Vorschläge des Kerns (`herkunft: kern`). */
+  readonly eigene: readonly KernEigener[];
 }
 
 /** Datei ist keine Kern-Prüfung oder kaputt. Die Meldung ist für Menschen. */
@@ -109,8 +133,17 @@ export function readKernPruefung(text: string): KernPruefung {
   const ordered = new Map<string, { nr: number; urteil: KernUrteil }[]>();
   let gueltig = 0;
   let verworfen = 0;
+  const eigene: KernEigener[] = [];
   for (const item of Array.isArray(data.vorschlaege) ? data.vorschlaege : []) {
     if (!isRecord(item)) continue;
+    if (item.herkunft !== undefined && item.herkunft !== null) {
+      const own = eigenerOf(item);
+      if (own !== null) {
+        eigene.push(own);
+        docs.add(own.doc);
+      }
+      continue;
+    }
     const { regel, dokument, seite, text: wort, position, nr, status, grund } = item;
     if (
       typeof regel !== 'string' ||
@@ -144,11 +177,188 @@ export function readKernPruefung(text: string): KernPruefung {
       list.sort((a, b) => a.nr - b.nr).map((entry) => entry.urteil),
     );
   }
-  if (sources.size === 0) {
+  if (sources.size === 0 && eigene.length === 0) {
     throw new KernFileError('Die Datei enthält keine Regel, die Doc kennt.');
   }
   const lv = typeof data.lv === 'string' ? data.lv : null;
-  return { lv, sources, docs, byKey, gueltig, verworfen };
+  return { lv, sources, docs, byKey, gueltig, verworfen, eigene };
+}
+
+const MERKMAL_NAME: Readonly<Record<string, string>> = {
+  festigkeitsklasse: 'Festigkeitsklasse',
+  expositionsklasse: 'Expositionsklasse',
+  feuchtigkeitsklasse: 'Feuchtigkeitsklasse',
+  konsistenz: 'Konsistenz',
+  groesstkorn: 'Größtkorn',
+  chloridklasse: 'Chloridklasse',
+  ueberwachungsklasse: 'Überwachungsklasse',
+  wu: 'WU',
+  luftporen: 'Luftporen',
+};
+
+/** Anzeigename eines Merkmals aus dem Katalog des Kerns; Unbekanntes bleibt, wie es ist. */
+export function kernMerkmalName(id: string): string {
+  return Object.hasOwn(MERKMAL_NAME, id) ? MERKMAL_NAME[id] : id;
+}
+
+/**
+ * Anzeigename eines Werts aus dem Katalog des Kerns (`wissen/material/beton.yaml`): die IDs
+ * sind die Klassen in fester Schreibweise („c30-37“ → „C30/37“, „xc4“ → „XC4“). Was nicht
+ * so gebaut ist, bleibt die ID.
+ */
+export function kernWertName(id: string): string {
+  const festigkeit = /^(l?c)(\d+)-(\d+)$/.exec(id);
+  if (festigkeit !== null) return `${festigkeit[1].toUpperCase()}${festigkeit[2]}/${festigkeit[3]}`;
+  const chlorid = /^cl-(\d+)-(\d+)$/.exec(id);
+  if (chlorid !== null) return `Cl ${chlorid[1]},${chlorid[2]}`;
+  const korn = /^gk-(\d+)$/.exec(id);
+  if (korn !== null) return `${korn[1]} mm`;
+  const uek = /^uek(\d)$/.exec(id);
+  if (uek !== null) return `ÜK ${uek[1]}`;
+  if (id === 'wu-beton') return 'WU';
+  const konsistenz = /^konsistenz-(c\d)$/.exec(id);
+  if (konsistenz !== null) return konsistenz[1].toUpperCase();
+  return /^[a-z]{1,3}\d{0,2}$/.test(id) ? id.toUpperCase() : id;
+}
+
+function strings(value: unknown): string[] | null {
+  return Array.isArray(value) && value.every((item) => typeof item === 'string') ? value : null;
+}
+
+function isBefund(value: unknown): value is KernBefund {
+  return value === 'gleich' || value === 'teilmenge' || value === 'weicht_ab';
+}
+
+/** Vergleich des Kerns in Anzeigenamen; `null`, wenn die Angaben nicht passen. */
+function vergleichOf(item: Record<string, unknown>): KernVergleich | null {
+  const vergleich = item.vergleich;
+  if (!isRecord(vergleich) || !isBefund(vergleich.ergebnis)) return null;
+  const kriterien = new Set<string>();
+  const abweichungen: KernAbweichung[] = [];
+  for (const merkmal of Array.isArray(vergleich.merkmale) ? vergleich.merkmale : []) {
+    if (!isRecord(merkmal) || typeof merkmal.merkmal !== 'string') continue;
+    const pdf = strings(merkmal.dokument);
+    const lv = strings(merkmal.lv);
+    if (pdf === null || lv === null) continue;
+    if (merkmal.art === 'weicht_ab') {
+      abweichungen.push({
+        merkmal: kernMerkmalName(merkmal.merkmal),
+        pdf: pdf.map(kernWertName),
+        lv: lv.map(kernWertName),
+      });
+      continue;
+    }
+    // gleich, teilmenge, mehr: Fundkriterium ist, was beide Seiten nennen.
+    for (const wert of pdf) if (lv.includes(wert)) kriterien.add(kernWertName(wert));
+  }
+  const begruendung =
+    typeof item.begruendung === 'string' && item.begruendung.trim() !== ''
+      ? item.begruendung.trim()
+      : null;
+  return {
+    ergebnis: vergleich.ergebnis,
+    begruendung,
+    zitatPdf: typeof item.text === 'string' ? item.text.replace(/\s+/g, ' ').trim() : '',
+    zitatLv: typeof vergleich.zitat_lv === 'string' ? vergleich.zitat_lv.trim() : '',
+    kriterien: [...kriterien],
+    abweichungen,
+  };
+}
+
+/** Eintrag `herkunft: kern` der Datei; `null`, wenn er nicht vollständig ist. */
+function eigenerOf(item: Record<string, unknown>): KernEigener | null {
+  const { herkunft, dokument, seite, text, position, nr, status } = item;
+  if (
+    herkunft !== 'kern' ||
+    status !== 'gueltig' ||
+    typeof dokument !== 'string' ||
+    typeof seite !== 'number' ||
+    typeof text !== 'string' ||
+    text.trim() === '' ||
+    typeof position !== 'string' ||
+    typeof nr !== 'number'
+  ) {
+    return null;
+  }
+  const vergleich = vergleichOf(item);
+  return vergleich === null
+    ? null
+    : { doc: dokument, page: seite, text, hash: position, nr, vergleich };
+}
+
+/** Zeichen vor dem Fundkriterium, die ein Auszug in der Karte noch zeigt. */
+const QUOTE_LEAD = 24;
+
+/**
+ * Auszug für die Karte: beginnt kurz vor dem ersten Fundkriterium, damit es in zwei Zeilen
+ * sichtbar bleibt. Ohne Treffer der Anfang des Texts.
+ */
+export function quoteAround(text: string, terms: readonly string[]): string {
+  const lower = text.toLowerCase();
+  const hits = terms.map((term) => lower.indexOf(term.toLowerCase())).filter((index) => index >= 0);
+  const first = hits.length === 0 ? 0 : Math.min(...hits);
+  if (first <= QUOTE_LEAD) return text;
+  const cut = text.lastIndexOf(' ', first - QUOTE_LEAD);
+  return `… ${text.slice(cut < 0 ? first - QUOTE_LEAD : cut + 1)}`;
+}
+
+/** Stelle eines eigenen Vorschlags im Seitentext von PDF.js. */
+export interface KernFundort {
+  readonly item: KernEigener;
+  readonly start: number;
+  readonly text: string;
+}
+
+/**
+ * Sucht die Angaben des Kerns im Seitentext. Leerraum zählt nicht: pdfium und PDF.js trennen
+ * Zeilen und Wörter verschieden. Steht derselbe Text öfter auf der Seite, gilt die Zählung
+ * des Kerns (`nr`) nur, wenn Doc genauso viele Treffer findet; sonst bleibt der Vorschlag weg.
+ */
+export function findKernFundorte(pageText: string, items: readonly KernEigener[]): KernFundort[] {
+  const compact: string[] = [];
+  const at: number[] = [];
+  for (let i = 0; i < pageText.length; i++) {
+    if (/\s/.test(pageText[i])) continue;
+    compact.push(pageText[i]);
+    at.push(i);
+  }
+  const flat = compact.join('');
+  const groups = new Map<string, KernEigener[]>();
+  for (const item of items) {
+    const key = `${item.hash}|${item.text.replace(/\s+/g, '')}`;
+    groups.set(key, [...(groups.get(key) ?? []), item]);
+  }
+  const out: KernFundort[] = [];
+  for (const group of groups.values()) {
+    const needle = group[0].text.replace(/\s+/g, '');
+    const starts: number[] = [];
+    for (let from = flat.indexOf(needle); from >= 0; from = flat.indexOf(needle, from + 1)) {
+      starts.push(from);
+    }
+    const count = new Set(group.map((item) => item.nr)).size;
+    if (starts.length !== count) continue;
+    for (const item of group) {
+      const begin = starts[item.nr];
+      if (begin === undefined) continue;
+      const start = at[begin];
+      const end = at[begin + needle.length - 1] + 1;
+      out.push({ item, start, text: pageText.slice(start, end) });
+    }
+  }
+  return out.sort((a, b) => a.start - b.start);
+}
+
+/** Fundorte als Vorschläge in Doc; `nodeOf` ordnet dem Positions-Hash die Knoten-ID zu. */
+export function kernSuggestions(
+  fundorte: readonly KernFundort[],
+  nodeOf: ReadonlyMap<string, string>,
+): DocSuggestion[] {
+  return fundorte.flatMap(({ item, start, text }) => {
+    const id = nodeOf.get(item.hash);
+    return id === undefined
+      ? []
+      : [{ page: item.page, start, text, id, source: 'beton', kernVergleich: item.vergleich }];
+  });
 }
 
 /**
@@ -181,8 +391,43 @@ export function applyKern(
   kern: KernPruefung | null,
   hashOf: ReadonlyMap<string, string>,
   restored: ReadonlySet<string> = NO_RESTORED,
+  eigene: ReadonlyMap<string, readonly DocSuggestion[]> = NO_EIGENE,
 ): KernErgebnis {
   if (kern === null) return { suggestions: byDoc, dropped: NO_DROPPED };
+  const checked = checkDocSuggestions(byDoc, kern, hashOf, restored);
+  if (eigene.size === 0) return checked;
+  const out = new Map(checked.suggestions);
+  for (const [doc, own] of eigene) out.set(doc, mergeEigene(out.get(doc) ?? [], own));
+  return { suggestions: out, dropped: checked.dropped };
+}
+
+const NO_EIGENE: ReadonlyMap<string, readonly DocSuggestion[]> = new Map();
+
+/**
+ * Eigene Vorschläge des Kerns zu denen von Doc: Findet Doc an derselben Stelle dieselbe
+ * Position über die Betonsorte, bleibt nur der des Kerns, weil er den Vergleich trägt.
+ */
+function mergeEigene(
+  list: readonly DocSuggestion[],
+  own: readonly DocSuggestion[],
+): DocSuggestion[] {
+  const overlaps = (a: DocSuggestion, b: DocSuggestion): boolean =>
+    a.page === b.page &&
+    a.id === b.id &&
+    a.start < b.start + b.text.length &&
+    b.start < a.start + a.text.length;
+  const kept = list.filter(
+    (item) => item.source !== 'beton' || !own.some((other) => overlaps(item, other)),
+  );
+  return [...kept, ...own].sort((a, b) => a.page - b.page || a.start - b.start);
+}
+
+function checkDocSuggestions(
+  byDoc: ReadonlyMap<string, readonly DocSuggestion[]>,
+  kern: KernPruefung,
+  hashOf: ReadonlyMap<string, string>,
+  restored: ReadonlySet<string>,
+): KernErgebnis {
   const out = new Map<string, readonly DocSuggestion[]>();
   const dropped = new Map<string, readonly KernVerworfen[]>();
   for (const [doc, list] of byDoc) {
