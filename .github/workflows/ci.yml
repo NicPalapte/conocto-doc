@@ -74,7 +74,7 @@ jobs:
         run: npm run build
 
   # Browser-Tests (Playwright) auf Tablet-Breite mit Touch, hell und dunkel
-  # (Entscheidung neu-playwright-tests). Bericht nur bei rotem Test als Artefakt.
+  # (Entscheidung „Browser-Tests mit Playwright“). Bericht nur bei rotem Test als Artefakt.
   e2e:
     runs-on: ubuntu-latest
     steps:
