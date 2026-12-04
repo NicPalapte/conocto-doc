@@ -12,6 +12,24 @@ dem Merge daraus Version und Abschnitt.
 
 ---
 
+## 0.69.0 — 04.12.2026 · Vorschläge vom Kern geprüft · Verknüpfungen mit Karte und Sprungliste
+
+- **Prüfung aus Conocto:core laden:** über „Dokument hinzufügen…“ oder per Ziehen. Vom Kern
+  verworfene OZ-Vorschläge verschwinden, geprüfte zeigen „vom Kern geprüft“.
+- Gilt nur bis zum Schließen des LV. Alles andere bleibt wie bisher.
+- **Übersicht „Vom Kern verworfen“:** zeigt, was der Kern im offenen PDF ausblendet, mit kurzer
+  Begründung. „Zur Stelle“ springt hin, „Doch vorschlagen“ holt den Vorschlag zurück.
+- Nach dem Laden eine grüne Meldung mit „Ansehen“.
+- Kopfleiste des PDF: ein Knopf „6 Vorschläge“ statt Pfeilen. Weitergeblättert wird auf der
+  Karte. Behebt, dass der Pfeil oben immer wieder bei 1 anfing.
+
+- **Modus Verknüpfungen:** der Knopf oben öffnet eine Karte zur Verknüpfung, mit Seite, OZ und
+  Kurztext, „Position zeigen“ und „Lösen“. Weiter mit ‹ › oder den Pfeiltasten.
+- **Sprungliste:** Tipp auf „k / N ▾“ zeigt alle Stellen nach Seite, je Zeile OZ, Kurztext,
+  Textanfang und Nummer. Suchfeld für OZ oder Wort. Ein Tipp springt hin.
+- Dieselbe Liste auch auf der Karte für Vorschläge.
+- Ein Klick neben die Karte schließt sie, die Nummer bleibt.
+
 ## 0.68.0 — 22.11.2026 · Tour in drei Kapiteln
 
 - **Neue Tour** mit 17 Schritten: LV lesen, Unterlagen verknüpfen, kalkulieren und abarbeiten.
