@@ -8,6 +8,8 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } f
 import { createPortal } from 'react-dom';
 import { useHostWindow } from '../common/hostWindow';
 import { keyIsTaken } from '../common/keys';
+import { JumpList } from './JumpList';
+import type { JumpRow } from '../../lib/docs/jumpList';
 import { suggestionKey, type DocSuggestion } from '../../lib/docs/docSuggest';
 import { placeNextTo, SUGGEST_GAP as GAP, type Box } from '../../lib/docs/suggestPlace';
 
@@ -15,10 +17,14 @@ const WIDTH = 290;
 /** Grobe Höhe, solange die Leiste noch nicht gemessen ist. */
 const HEIGHT = 180;
 
-const STEP =
+export const STEP =
   'h-[22px] w-[22px] cursor-pointer rounded-[var(--r-sm)] border border-line bg-surface text-[12px] text-ink hover:border-line2';
 
-const BUTTON =
+/** „k / N ▾“: öffnet die Sprungliste. */
+export const COUNT =
+  'h-[22px] cursor-pointer rounded-[var(--r-sm)] border border-line bg-surface px-[6px] font-mono text-[11px] text-ink hover:border-line2 [@media(pointer:coarse)]:h-[32px]';
+
+export const BUTTON =
   'h-[30px] cursor-pointer rounded-[var(--r-sm)] px-[12px] font-mono text-[12px] [@media(pointer:coarse)]:h-[40px] [@media(pointer:coarse)]:text-[14px]';
 
 export function SuggestBar({
@@ -35,6 +41,8 @@ export function SuggestBar({
   place = null,
   onStep,
   bounds = null,
+  jumpRows,
+  onJump,
 }: {
   suggestion: DocSuggestion;
   oz: string;
@@ -54,9 +62,14 @@ export function SuggestBar({
   onStep?: (step: 1 | -1) => void;
   /** PDF-Ansicht: die Leiste bleibt in ihr, auch wenn die Stelle hinausscrollt. */
   bounds?: HTMLElement | null;
+  /** Sprungliste hinter „k / N ▾“: alle offenen Vorschläge; `onJump` mit Nummer ab 1. */
+  jumpRows?: readonly JumpRow[];
+  onJump?: (nr: number) => void;
 }) {
   const host = useHostWindow();
   const ref = useRef<HTMLDivElement>(null);
+  const countRef = useRef<HTMLButtonElement>(null);
+  const [listOpen, setListOpen] = useState(false);
   // Neue Funktion je Render beim Aufrufer: über Ref, damit der Listener nicht ständig wechselt.
   const stepRef = useRef(onStep);
   useEffect(() => {
@@ -206,9 +219,23 @@ export function SuggestBar({
             >
               ‹
             </button>
-            <span>
-              {place.index + 1} / {place.total}
-            </span>
+            {jumpRows !== undefined && onJump !== undefined ? (
+              <button
+                ref={countRef}
+                type="button"
+                aria-haspopup="dialog"
+                aria-expanded={listOpen}
+                title="Sprungliste: alle Vorschläge nach Seite"
+                onClick={() => setListOpen((open) => !open)}
+                className={COUNT}
+              >
+                {place.index + 1} / {place.total} ▾
+              </button>
+            ) : (
+              <span>
+                {place.index + 1} / {place.total}
+              </span>
+            )}
             <button
               type="button"
               aria-label="Nächster Vorschlag"
@@ -283,6 +310,18 @@ export function SuggestBar({
           Position zeigen ›
         </button>
       </span>
+      {listOpen && jumpRows !== undefined && onJump !== undefined && (
+        <JumpList
+          anchorRef={countRef}
+          rows={jumpRows}
+          current={place === null ? null : place.index + 1}
+          onPick={(nr) => {
+            setListOpen(false);
+            onJump(nr);
+          }}
+          onClose={() => setListOpen(false)}
+        />
+      )}
     </div>,
     host.document.body,
   );

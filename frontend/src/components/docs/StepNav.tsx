@@ -1,7 +1,7 @@
 // Geteilter Knopf in der Kopfleiste des Dokuments (Issue #191, neu-kern-pruefung):
 // links „6 Vorschläge“ öffnet die Karte beim ersten Vorschlag (offen: „2 / 6“), im Modus
-// „Verknüpfungen“ springt jeder Tipp zur nächsten eigenen Stelle. Weitergeblättert wird bei
-// Vorschlägen nur auf der Karte. Rechts ▾ das Menü: was durchgehen, Schalter je Art von
+// „Verknüpfungen“ die Karte zur Verknüpfung (`MarkCard`). Weitergeblättert wird nur auf der
+// Karte, gesprungen über ihre Liste hinter „k / N ▾“. Rechts ▾ das Menü: was durchgehen, Schalter je Art von
 // Vorschlag (OZ, Mengen, Beton, Entscheidung 0087), mit Prüfung aus Conocto:core die
 // Übersicht „Vom Kern verworfen“.
 
@@ -26,7 +26,7 @@ const COUNT_LABEL: Readonly<Record<StepMode, readonly [string, string]>> = {
 
 const PRIMARY_TITLE: Readonly<Record<StepMode, string>> = {
   vorschlaege: 'Vorschläge der Reihe nach prüfen; weiter mit ‹ › auf der Karte',
-  stellen: 'Zur nächsten Verknüpfung',
+  stellen: 'Verknüpfungen der Reihe nach ansehen; weiter mit ‹ › auf der Karte',
 };
 
 const ROW =

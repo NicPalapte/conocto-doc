@@ -181,12 +181,12 @@ describe('Vorschläge im Dokument', { timeout: 15_000 }, () => {
     fireEvent.click(knopf);
     expect(within(schalter).getByText('1 / 2')).toBeInTheDocument();
     let leiste = screen.getByRole('dialog', { name: 'Vorschlag verknüpfen' });
-    expect(within(leiste).getByText('1 / 2')).toBeInTheDocument();
+    expect(within(leiste).getByText('1 / 2 ▾')).toBeInTheDocument();
     expect(within(leiste).getByText('001.002.0020')).toBeInTheDocument();
 
     fireEvent.keyDown(document, { key: 'ArrowRight' });
     leiste = screen.getByRole('dialog', { name: 'Vorschlag verknüpfen' });
-    expect(within(leiste).getByText('2 / 2')).toBeInTheDocument();
+    expect(within(leiste).getByText('2 / 2 ▾')).toBeInTheDocument();
     expect(within(leiste).getByText('001.003.0040')).toBeInTheDocument();
     // Tipp auf den Knopf bei offener Karte: sie bleibt, das Blättern fängt nicht bei 1 an.
     fireEvent.mouseDown(within(schalter).getByRole('button', { name: '2 / 2' }));
@@ -194,7 +194,7 @@ describe('Vorschläge im Dokument', { timeout: 15_000 }, () => {
     leiste = screen.getByRole('dialog', { name: 'Vorschlag verknüpfen' });
     expect(within(leiste).getByText('001.003.0040')).toBeInTheDocument();
     fireEvent.click(within(leiste).getByRole('button', { name: 'Nächster Vorschlag' }));
-    expect(within(leiste).getByText('1 / 2')).toBeInTheDocument();
+    expect(within(leiste).getByText('1 / 2 ▾')).toBeInTheDocument();
 
     // „Nein“ geht von selbst zum nächsten; beim letzten schließt die Leiste.
     fireEvent.click(within(leiste).getByRole('button', { name: 'Nein' }));
@@ -216,5 +216,40 @@ describe('Vorschläge im Dokument', { timeout: 15_000 }, () => {
     fireEvent.click(within(schalter).getByRole('button', { name: '1 Verknüpfung' }));
     expect(within(schalter).getByRole('button', { name: '1 / 1' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Nächster Vorschlag' })).toBeNull();
+    // Der Kopf blättert nicht, er öffnet die Karte zur Verknüpfung.
+    const karte = screen.getByRole('dialog', { name: 'Verknüpfung' });
+    expect(within(karte).getByText('001.002.0020')).toBeInTheDocument();
+    expect(within(karte).getByText(/Verknüpft · S\. 1/)).toBeInTheDocument();
+    // Ein Klick daneben schließt die Karte, die Nummer bleibt.
+    fireEvent.mouseDown(document.body);
+    expect(screen.queryByRole('dialog', { name: 'Verknüpfung' })).toBeNull();
+    expect(within(schalter).getByRole('button', { name: '1 / 1' })).toBeInTheDocument();
+    fireEvent.click(within(schalter).getByRole('button', { name: '1 / 1' }));
+    fireEvent.click(
+      within(screen.getByRole('dialog', { name: 'Verknüpfung' })).getByRole('button', {
+        name: 'Lösen',
+      }),
+    );
+    expect(screen.queryByRole('dialog', { name: 'Verknüpfung' })).toBeNull();
+  });
+
+  it('Sprungliste hinter „k / N ▾“: nach Seite, Suche, Tipp springt (Sprungliste)', async () => {
+    await ladeAppMitPdf();
+    const schalter = screen.getByRole('group', { name: 'Durchgehen' });
+    fireEvent.click(await within(schalter).findByRole('button', { name: '2 Vorschläge' }));
+    const leiste = screen.getByRole('dialog', { name: 'Vorschlag verknüpfen' });
+    fireEvent.click(within(leiste).getByRole('button', { name: '1 / 2 ▾' }));
+    const liste = screen.getByRole('dialog', { name: 'Sprungliste' });
+    expect(within(liste).getAllByText(/^SEITE \d+ · 1$/)).toHaveLength(2);
+    expect(within(liste).getByRole('button', { current: true })).toHaveTextContent('001.002.0020');
+
+    fireEvent.change(within(liste).getByLabelText('OZ oder Wort'), {
+      target: { value: '003.0040' },
+    });
+    expect(within(liste).queryByText('001.002.0020')).toBeNull();
+    fireEvent.click(within(liste).getByText('001.003.0040'));
+    expect(screen.queryByRole('dialog', { name: 'Sprungliste' })).toBeNull();
+    const danach = screen.getByRole('dialog', { name: 'Vorschlag verknüpfen' });
+    expect(within(danach).getByText('2 / 2 ▾')).toBeInTheDocument();
   });
 });

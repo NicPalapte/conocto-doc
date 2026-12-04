@@ -380,6 +380,11 @@ export function steppableMarks<T extends DocSpot>(marks: readonly T[]): T[] {
   return marks.filter((mark) => !isWholeDoc(mark));
 }
 
+/** Kennung einer Stelle innerhalb eines Dokuments: Seite, Anfang, Text. */
+export function spotKey(spot: DocSpot): string {
+  return `${spot.page}:${spot.start}:${spot.text}`;
+}
+
 export function nextMarkIndex(
   marks: readonly DocSpot[],
   page: number,

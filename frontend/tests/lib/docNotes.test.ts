@@ -21,6 +21,7 @@ import {
   steppableMarks,
   mergeDocNotes,
   nextMarkIndex,
+  spotKey,
   paintDocMark,
   registerDoc,
   rekeyDocNotes,
@@ -267,6 +268,15 @@ describe('Dokumentart von Hand (Entscheidung 0096)', () => {
     const merged = mergeDocNotes(own, setDocKind(file, 'e1f', 'gutachten'));
     expect(merged.docs.get('d0c')?.kind).toBe('plan');
     expect(merged.docs.get('e1f')?.kind).toBe('gutachten');
+  });
+});
+
+describe('spotKey', () => {
+  it('trennt Stellen nach Seite, Anfang und Text', () => {
+    const a = { doc: 'd', page: 2, start: 10, text: 'C30/37' };
+    expect(spotKey(a)).toBe(spotKey({ ...a }));
+    expect(spotKey(a)).not.toBe(spotKey({ ...a, start: 11 }));
+    expect(spotKey(a)).not.toBe(spotKey({ ...a, page: 3 }));
   });
 });
 
