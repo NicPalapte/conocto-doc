@@ -35,6 +35,15 @@
 - **Urteile wie bisher:** „Verknüpfen“ legt eine Verknüpfung mit Art Beton an, „Nein“ merkt die
   Ablehnung. Der Arbeitsstand ändert sich nicht (0117). Der Kern liest die Urteile daraus
   (`bauonto urteile`, gleiche Stelle über Dokument, Seite und Text).
+- **Nicht über die Doc-Regeln geschaltet:** `pdf-beton` und die anderen Grundstock-Regeln
+  (0087) schalten nur, was Doc selbst findet. Kern-Vorschläge kommen nur, wenn die Kern-Datei
+  geladen ist; wer sie nicht will, lädt sie nicht. Der Schalter „Beton“ im Menü der
+  Vorschläge blendet sie wie alle Beton-Vorschläge aus.
+- **Keine Deutung:** Der Kern vergleicht wörtliche Klassen je Merkmal (CORE-0015). „Weicht ab“
+  heißt: gleiches Merkmal, anderer Wert, und dasselbe Bauteilwort. Doc übernimmt das nur.
+- **Agenten-Regel:** Die Zeile „Prüfung aus Conocto:core … nur filtern und markieren“ in
+  `.claude/CLAUDE.md` braucht einen Zusatz für eigene Vorschläge des Kerns. Den Text ändert
+  Nico (Vorschlag im PR).
 - **Namen der Werte:** Die Datei nennt Katalog-IDs („c30-37“, „xc4“). Doc macht daraus die
   übliche Schreibweise („C30/37“, „XC4“); was nicht so gebaut ist, bleibt die ID.
 
