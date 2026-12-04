@@ -1,4 +1,4 @@
-// Übersicht „Vom Kern verworfen“ (neu-kern-pruefung): was die Prüfung aus Conocto:core im
+// Übersicht „Vom Kern verworfen“ (0126): was die Prüfung aus Conocto:core im
 // offenen PDF ausblendet, je Zeile OZ, der kurze Satz des Kerns, Seite und Grund als Kapsel.
 // „Zur Stelle“ springt hin, „Doch vorschlagen“ holt den Vorschlag für diese Sitzung zurück
 // in die Karte; entschieden wird dort wie immer mit „Verknüpfen“ oder „Nein“.

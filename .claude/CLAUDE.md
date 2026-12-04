@@ -103,7 +103,7 @@ Jede Zeile: Funktion – bindende Regel – Entscheidung. Details in der Entsche
 - GAEB-Import x83 und preisführend x84/x86.
 - Mehrere LVs nebeneinander (`LvFilesProvider`) – Kennung `LV1…` an `PositionSummary.lv`,
   Knoten `file` erst ab zwei LVs, Facette `lv`, ein Menüpunkt „Dokument hinzufügen…“ für PDF,
-  GAEB und Prüfung aus Conocto:core (neu-kern-pruefung) – 0110.
+  GAEB und Prüfung aus Conocto:core (0126) – 0110.
 - Klassifizierung Kurz-/Langtext mit Textstellen; vier Wichtig-Kategorien Geld/Menge · Risiko
   · Norm · Frist; fachliche Filter.
 - VOB-Check als Hinweis – siehe „Prüfregeln“ unten.
@@ -139,7 +139,7 @@ Jede Zeile: Funktion – bindende Regel – Entscheidung. Details in der Entsche
     wörtlich gleich (0106). OZ ohne „Pos.“/„OZ“ nur in LV-Schreibweise, nie Kapitelnummer;
     Kurztext nur wörtlich und eindeutig (0108). Prüfung aus Conocto:core
     (`conocto-kern-pruefung-v1`, `lib/docs/kernPruefung.ts`) nur filtern und markieren, nur
-    Sitzung (neu-kern-pruefung).
+    Sitzung (0126).
 - Eine Suchleiste für LV und alle PDFs; PDF-Treffer filtern das LV nie – 0103. Ganzer Kopf auch
   in ausgelagerten Fenstern – 0102.
 - Betonsortenliste im Überblick: Sorte nur aus wörtlichen Klassen, fehlende Angaben nur als

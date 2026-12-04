@@ -1,4 +1,4 @@
-# NEU – Prüfung der Vorschläge durch Conocto:core
+# DOC-0126 – Prüfung der Vorschläge durch Conocto:core
 
 - **Status:** vorgeschlagen
 - **Datum:** 2026-12-02

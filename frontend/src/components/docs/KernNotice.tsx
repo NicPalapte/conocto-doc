@@ -1,4 +1,4 @@
-// Meldung nach dem Laden einer Prüfung aus Conocto:core (neu-kern-pruefung): grün, weil
+// Meldung nach dem Laden einer Prüfung aus Conocto:core (0126): grün, weil
 // nichts schiefging, mit „Ansehen“ in die Übersicht „Vom Kern verworfen“. Steht unter dem
 // Hinweisband und bleibt, bis jemand sie schließt oder „Ansehen“ wählt.
 

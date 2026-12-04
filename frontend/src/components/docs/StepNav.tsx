@@ -1,4 +1,4 @@
-// Geteilter Knopf in der Kopfleiste des Dokuments (Issue #191, neu-kern-pruefung):
+// Geteilter Knopf in der Kopfleiste des Dokuments (Issue #191, 0126):
 // links „6 Vorschläge“ öffnet die Karte beim ersten Vorschlag (offen: „2 / 6“), im Modus
 // „Verknüpfungen“ die Karte zur Verknüpfung (`MarkCard`). Weitergeblättert wird nur auf der
 // Karte, gesprungen über ihre Liste hinter „k / N ▾“. Rechts ▾ das Menü: was durchgehen,
