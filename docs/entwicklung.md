@@ -13,7 +13,11 @@ npm run dev        # App lokal starten
 npm test           # Unit-Tests (Vitest)
 npm run typecheck  # TypeScript prüfen
 npm run build      # statisches Bundle bauen
+npm run e2e        # Browser-Tests (Playwright), Tablet-Breite hell und dunkel
 ```
+
+Vor dem ersten `npm run e2e` einmal den Browser laden: `npx playwright install chromium` (unter Linux `npx playwright install --with-deps chromium`, sonst fehlen Systembibliotheken).
+Der Befehl baut die App und startet sie selbst; die Tests liegen unter `frontend/e2e/`.
 
 ## Datenschutz im Code
 
