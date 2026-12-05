@@ -136,6 +136,7 @@ Designsystem `DS-`). Neue Nummern vergibt erst der Bot nach dem Merge (0113).
 | 0124 | [Code-Review nur noch aus der Claude-Sitzung](0124-review-aus-der-sitzung.md)                                  | vorgeschlagen                      | 2026-12-02 |
 | 0125 | [Regel „Fachdaten verlassen den Browser nie“ ist befristet](0125-browser-regel-befristet.md)                   | vorgeschlagen                      | 2026-12-03 |
 | 0126 | [Prüfung der Vorschläge durch Conocto:core](0126-kern-pruefung.md)                                             | vorgeschlagen                      | 2026-12-02 |
+| 0127 | [Browser-Tests mit Playwright](0127-playwright-tests.md)                                                       | vorgeschlagen                      | 2026-12-04 |
 
 ## Wann schreibe ich eine neue Datei?
 

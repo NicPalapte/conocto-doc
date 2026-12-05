@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// Browser-Tests auf Tablet-Breite mit Touch, hell und dunkel (Entscheidung neu-playwright-tests).
+// Browser-Tests auf Tablet-Breite mit Touch, hell und dunkel (Entscheidung 0127).
 // Getestet wird der gebaute Stand über `vite preview`: näher an dem, was ausgeliefert wird.
 const PORT = 4173;
 
