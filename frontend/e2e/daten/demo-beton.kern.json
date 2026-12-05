@@ -1,0 +1,174 @@
+{
+  "schema": "conocto-kern-pruefung-v1",
+  "erzeugt": "2026-12-04T22:35:35+00:00",
+  "producer": "kern-pruefung@1",
+  "lv": "4e7a3257307c",
+  "regeln": ["pdf-oz", "wissen-beton"],
+  "dokumente": [
+    {
+      "id": "0386b1e4748e",
+      "name": "baubeschreibung.pdf"
+    },
+    {
+      "id": "3f2d6979f9ff",
+      "name": "vorbemerkungen.pdf"
+    }
+  ],
+  "vorschlaege": [
+    {
+      "stelle": "stelle:268e15993dfe2ba9",
+      "nr": 0,
+      "regel": "pdf-oz",
+      "dokument": "0386b1e4748e",
+      "seite": 1,
+      "text": "001.001.0010",
+      "position": "a733ba77e8",
+      "status": "gueltig",
+      "grund": null,
+      "fundstelle": "fundstelle:0386b1e4748e:1",
+      "begruendung": null
+    },
+    {
+      "stelle": "stelle:00a96497f470add6",
+      "nr": 0,
+      "regel": "pdf-oz",
+      "dokument": "0386b1e4748e",
+      "seite": 1,
+      "text": "001.004.0020",
+      "position": "f8dcc012bf",
+      "status": "gueltig",
+      "grund": null,
+      "fundstelle": "fundstelle:0386b1e4748e:3",
+      "begruendung": null
+    },
+    {
+      "stelle": "stelle:1471c2c642d875b6",
+      "nr": 0,
+      "regel": "pdf-oz",
+      "dokument": "0386b1e4748e",
+      "seite": 1,
+      "text": "001.004.0030",
+      "position": "ac4c14db26",
+      "status": "gueltig",
+      "grund": null,
+      "fundstelle": "fundstelle:0386b1e4748e:3",
+      "begruendung": null
+    },
+    {
+      "stelle": "stelle:a4cd6f24c6807616",
+      "nr": 0,
+      "regel": "pdf-oz",
+      "dokument": "0386b1e4748e",
+      "seite": 1,
+      "text": "001.006.0040",
+      "position": "2610c924b8",
+      "status": "gueltig",
+      "grund": null,
+      "fundstelle": "fundstelle:0386b1e4748e:3",
+      "begruendung": null
+    },
+    {
+      "stelle": "stelle:077a913f9bb4c4a9",
+      "nr": 0,
+      "regel": "pdf-oz",
+      "dokument": "0386b1e4748e",
+      "seite": 2,
+      "text": "003.006.0010",
+      "position": "0c9a8f3053",
+      "status": "gueltig",
+      "grund": null,
+      "fundstelle": "fundstelle:0386b1e4748e:3",
+      "begruendung": null
+    },
+    {
+      "stelle": "stelle:c1fcc8cd11d08da9",
+      "nr": 0,
+      "regel": "wissen-beton",
+      "dokument": "0386b1e4748e",
+      "seite": 1,
+      "text": "Rohbau Die Deckenplatten werden in Ortbeton C20/25 mit 20 cm Dicke hergestellt (OZ 001.004.0020).",
+      "position": "f8dcc012bf",
+      "status": "gueltig",
+      "grund": null,
+      "fundstelle": "fundstelle:0386b1e4748e:3",
+      "begruendung": "Festigkeitsklasse: Dokument C20/25, LV C25/30; Bauteil „Decke“",
+      "herkunft": "kern",
+      "vergleich": {
+        "ergebnis": "weicht_ab",
+        "merkmale": [
+          {
+            "merkmal": "festigkeitsklasse",
+            "art": "weicht_ab",
+            "dokument": ["c20-25"],
+            "lv": ["c25-30"]
+          }
+        ],
+        "signale": ["bauteil"],
+        "rang": 1,
+        "zitat_lv": "C25/30 D 20cm\nOrtbeton der Deckenplatten, obere Betonfläche waagerecht, als Stahlbeton, Normalbeton C 20/25",
+        "wie_doc": true
+      }
+    },
+    {
+      "stelle": "stelle:ec2c00195ccffae0",
+      "nr": 0,
+      "regel": "wissen-beton",
+      "dokument": "0386b1e4748e",
+      "seite": 1,
+      "text": "Die Außenwände im Untergeschoss erhalten Ortbeton C35/45 (OZ 001.004.0030, 267 m³).",
+      "position": "ac4c14db26",
+      "status": "gueltig",
+      "grund": null,
+      "fundstelle": "fundstelle:0386b1e4748e:3",
+      "begruendung": "C35/45 gleich; LV nennt zusätzlich XM1, XA1; Menge 267 m³",
+      "herkunft": "kern",
+      "vergleich": {
+        "ergebnis": "teilmenge",
+        "merkmale": [
+          {
+            "merkmal": "festigkeitsklasse",
+            "art": "gleich",
+            "dokument": ["c35-45"],
+            "lv": ["c35-45"]
+          },
+          {
+            "merkmal": "expositionsklasse",
+            "art": "teilmenge",
+            "dokument": [],
+            "lv": ["xm1", "xa1"]
+          }
+        ],
+        "signale": ["menge"],
+        "rang": 1,
+        "zitat_lv": "C35/45\nOrtbeton der Außenwände, Dicke 24 cm, als Stahlbeton, Normalbeton C 35/45 DIN EN 206-1, DIN 1045-2, Expositionsklasse Betonkorrosion durch Verschleißbeanspruchung XM1, Expositionsklasse Betonkorrosion durch chemischen Angriff XA1",
+        "wie_doc": false
+      }
+    },
+    {
+      "stelle": "stelle:6d80f294aad8c89e",
+      "nr": 0,
+      "regel": "pdf-oz",
+      "dokument": "3f2d6979f9ff",
+      "seite": 1,
+      "text": "001.005.0020",
+      "position": "0988a34aa4",
+      "status": "gueltig",
+      "grund": null,
+      "fundstelle": "fundstelle:3f2d6979f9ff:0",
+      "begruendung": null
+    },
+    {
+      "stelle": "stelle:7a2f20d950e7f752",
+      "nr": 0,
+      "regel": "pdf-oz",
+      "dokument": "3f2d6979f9ff",
+      "seite": 1,
+      "text": "999.999.9999",
+      "position": "161ba95928",
+      "status": "gueltig",
+      "grund": null,
+      "fundstelle": "fundstelle:3f2d6979f9ff:0",
+      "begruendung": null
+    }
+  ]
+}

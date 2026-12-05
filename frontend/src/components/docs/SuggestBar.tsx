@@ -291,9 +291,18 @@ export function SuggestBar({
           <Highlighted text={quoteAround(kernVergleich.zitatPdf, pdfTerms)} dashed={pdfTerms} />
         </span>
       )}
-      <span className="min-w-0 font-sans text-[13px] text-ink">
+      <span
+        className={`min-w-0 font-sans text-[13px] text-ink ${kernVergleich !== undefined ? 'truncate' : ''}`}
+        title={shortText}
+      >
         <span className="font-mono font-semibold">{oz}</span>
-        {shortText !== '' && <span className="block truncate">{shortText}</span>}
+        {/* Bei Kern-Vorschlägen steht der LV-Auszug darunter; der Kurztext käme doppelt. */}
+        {shortText !== '' && kernVergleich === undefined && (
+          <span className="block truncate">{shortText}</span>
+        )}
+        {shortText !== '' && kernVergleich !== undefined && (
+          <span className="text-mute"> {shortText}</span>
+        )}
       </span>
       {kernVergleich !== undefined && kernVergleich.zitatLv !== '' && (
         <span className={QUOTE} title={kernVergleich.zitatLv}>
