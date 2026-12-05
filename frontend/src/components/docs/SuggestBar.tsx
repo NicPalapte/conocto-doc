@@ -186,6 +186,7 @@ export function SuggestBar({
   };
 
   const { amount, sorte, kernVergleich } = suggestion;
+  const weichtAb = kernVergleich?.ergebnis === 'weicht_ab';
   // Fundkriterium: was beide nennen; weicht ein Wert ab, auch der abweichende Wert je Seite.
   const pdfTerms = [
     ...(kernVergleich?.kriterien ?? []),
@@ -220,7 +221,7 @@ export function SuggestBar({
         className="flex cursor-grab touch-none select-none items-center gap-[4px] font-mono text-[11px] text-mute active:cursor-grabbing"
       >
         <span
-          className={`flex-1 ${kernVergleich?.ergebnis === 'weicht_ab' ? 'font-semibold text-amber' : ''}`}
+          className={`flex-1 ${weichtAb ? 'font-semibold text-amber' : ''}`}
           title={kernVergleich?.begruendung ?? undefined}
         >
           {label}
@@ -292,7 +293,7 @@ export function SuggestBar({
         </span>
       )}
       <span
-        className={`min-w-0 font-sans text-[13px] text-ink ${kernVergleich !== undefined ? 'truncate' : ''}`}
+        className={`min-w-0 font-sans text-[13px] text-ink ${kernVergleich ? 'truncate' : ''}`}
         title={shortText}
       >
         <span className="font-mono font-semibold">{oz}</span>
