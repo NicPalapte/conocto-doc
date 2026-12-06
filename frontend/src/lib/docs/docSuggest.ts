@@ -114,6 +114,32 @@ export interface DocSuggestion {
   readonly sentence?: number;
   /** Conocto:core hat den Vorschlag geprüft und für gültig befunden (`kernPruefung.ts`). */
   readonly kern?: 'gueltig';
+  /** Vorschlag, den Conocto:core selbst gefunden hat, mit seinem Vergleich der Merkmale. */
+  readonly kernVergleich?: KernVergleich;
+}
+
+/** Ergebnis des Kerns: Merkmale gleich, PDF nennt weniger Klassen, oder ein Wert weicht ab. */
+export type KernBefund = 'gleich' | 'teilmenge' | 'weicht_ab';
+
+/** Ein Merkmal, bei dem PDF und LV verschiedene Werte nennen. */
+export interface KernAbweichung {
+  readonly merkmal: string;
+  readonly pdf: readonly string[];
+  readonly lv: readonly string[];
+}
+
+/** Was der Kern zu seinem Vorschlag sagt; Werte schon als Anzeigenamen. */
+export interface KernVergleich {
+  readonly ergebnis: KernBefund;
+  /** Satz des Kerns in Merkmalen („C30/37, XC4 gleich; Bauteil ‚Bodenplatte‘“). */
+  readonly begruendung: string | null;
+  /** Angabe im PDF, wie der Kern sie liest (mit Leerraum zwischen den Zeilen). */
+  readonly zitatPdf: string;
+  /** Wörtlicher Auszug der Position, aus dem der Kern die Werte hat. */
+  readonly zitatLv: string;
+  /** Werte, die PDF und LV gleich nennen: das Fundkriterium, im Text hervorgehoben. */
+  readonly kriterien: readonly string[];
+  readonly abweichungen: readonly KernAbweichung[];
 }
 
 export { SENTENCE_REACH } from '@core';
@@ -938,6 +964,10 @@ export function suggestMatchOf(
   }
   if (item.sorte !== undefined) {
     for (const klasse of klassenOfKey(item.sorte.pdf ?? item.sorte.key)) terms.add(klasse);
+  }
+  for (const wert of item.kernVergleich?.kriterien ?? []) terms.add(wert);
+  for (const abweichung of item.kernVergleich?.abweichungen ?? []) {
+    for (const wert of abweichung.lv) terms.add(wert);
   }
   return {
     oz: item.source === 'oz',

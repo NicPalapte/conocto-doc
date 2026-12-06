@@ -2,15 +2,18 @@
 // passt und warum (OZ, Menge, Betonsorte 0106, gemeinsame Wörter mit dem Kurztext), dazu
 // „Verknüpfen“, „Nein“ und „Position zeigen“. Erst der Klick legt die Verknüpfung an;
 // „Nein“ merkt sich die Ablehnung in den Notizen. Hat Conocto:core den Vorschlag geprüft,
-// steht das im Kopf.
+// steht das im Kopf. Hat der Kern ihn selbst gefunden, zeigt die Karte kurz PDF- und
+// LV-Auszug mit dem Fundkriterium und, was abweicht (amber, nie rot).
 
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useHostWindow } from '../common/hostWindow';
 import { keyIsTaken } from '../common/keys';
+import { Highlighted } from '../common/Highlighted';
 import { JumpList } from './JumpList';
 import type { JumpRow } from '../../lib/docs/jumpList';
-import { suggestionKey, type DocSuggestion } from '../../lib/docs/docSuggest';
+import { suggestionKey, type DocSuggestion, type KernBefund } from '../../lib/docs/docSuggest';
+import { quoteAround } from '../../lib/docs/kernPruefung';
 import { placeNextTo, SUGGEST_GAP as GAP, type Box } from '../../lib/docs/suggestPlace';
 
 const WIDTH = 290;
@@ -23,6 +26,15 @@ export const STEP =
 /** „k / N ▾“: öffnet die Sprungliste. */
 export const COUNT =
   'h-[22px] cursor-pointer rounded-[var(--r-sm)] border border-line bg-surface px-[6px] font-mono text-[11px] text-ink hover:border-line2 [@media(pointer:coarse)]:h-[32px]';
+
+const BEFUND_LABEL: Readonly<Record<KernBefund, string>> = {
+  gleich: 'Beton gleich',
+  teilmenge: 'Beton gleich, PDF nennt weniger',
+  weicht_ab: 'Beton weicht ab',
+};
+
+/** Auszug in der Karte: höchstens zwei Zeilen, Fundkriterium gestrichelt. */
+const QUOTE = 'line-clamp-2 min-w-0 font-sans text-[12.5px] leading-[1.4] text-ink';
 
 export const BUTTON =
   'h-[30px] cursor-pointer rounded-[var(--r-sm)] px-[12px] font-mono text-[12px] [@media(pointer:coarse)]:h-[40px] [@media(pointer:coarse)]:text-[14px]';
@@ -173,15 +185,27 @@ export function SuggestBar({
     host.document.addEventListener('pointercancel', onUp);
   };
 
-  const { amount, sorte } = suggestion;
+  const { amount, sorte, kernVergleich } = suggestion;
+  const weichtAb = kernVergleich?.ergebnis === 'weicht_ab';
+  // Fundkriterium: was beide nennen; weicht ein Wert ab, auch der abweichende Wert je Seite.
+  const pdfTerms = [
+    ...(kernVergleich?.kriterien ?? []),
+    ...(kernVergleich?.abweichungen.flatMap((abweichung) => abweichung.pdf) ?? []),
+  ];
+  const lvTerms = [
+    ...(kernVergleich?.kriterien ?? []),
+    ...(kernVergleich?.abweichungen.flatMap((abweichung) => abweichung.lv) ?? []),
+  ];
   const label =
-    suggestion.source === 'oz'
-      ? 'OZ im Text'
-      : suggestion.source === 'menge'
-        ? 'Menge passt zu'
-        : suggestion.source === 'text'
-          ? 'Kurztext im Text'
-          : 'Betonsorte passt zu';
+    kernVergleich !== undefined
+      ? BEFUND_LABEL[kernVergleich.ergebnis]
+      : suggestion.source === 'oz'
+        ? 'OZ im Text'
+        : suggestion.source === 'menge'
+          ? 'Menge passt zu'
+          : suggestion.source === 'text'
+            ? 'Kurztext im Text'
+            : 'Betonsorte passt zu';
   return createPortal(
     <div
       ref={ref}
@@ -196,7 +220,10 @@ export function SuggestBar({
         title="Zum Verschieben ziehen"
         className="flex cursor-grab touch-none select-none items-center gap-[4px] font-mono text-[11px] text-mute active:cursor-grabbing"
       >
-        <span className="flex-1">
+        <span
+          className={`flex-1 ${weichtAb ? 'font-semibold text-amber' : ''}`}
+          title={kernVergleich?.begruendung ?? undefined}
+        >
           {label}
           {suggestion.kern === 'gueltig' && (
             <span
@@ -259,10 +286,37 @@ export function SuggestBar({
       {sorte?.pdf !== undefined && (
         <span className="font-mono text-[11.5px] text-mute">Im PDF nur: {sorte.pdf}</span>
       )}
-      <span className="min-w-0 font-sans text-[13px] text-ink">
+      {kernVergleich !== undefined && (
+        <span className={QUOTE} title={kernVergleich.zitatPdf}>
+          <span className="font-mono text-[11px] text-mute">PDF </span>
+          <Highlighted text={quoteAround(kernVergleich.zitatPdf, pdfTerms)} dashed={pdfTerms} />
+        </span>
+      )}
+      <span
+        className={`min-w-0 font-sans text-[13px] text-ink ${kernVergleich ? 'truncate' : ''}`}
+        title={shortText}
+      >
         <span className="font-mono font-semibold">{oz}</span>
-        {shortText !== '' && <span className="block truncate">{shortText}</span>}
+        {/* Bei Kern-Vorschlägen steht der LV-Auszug darunter; der Kurztext käme doppelt. */}
+        {shortText !== '' && kernVergleich === undefined && (
+          <span className="block truncate">{shortText}</span>
+        )}
+        {shortText !== '' && kernVergleich !== undefined && (
+          <span className="text-mute"> {shortText}</span>
+        )}
       </span>
+      {kernVergleich !== undefined && kernVergleich.zitatLv !== '' && (
+        <span className={QUOTE} title={kernVergleich.zitatLv}>
+          <span className="font-mono text-[11px] text-mute">LV </span>
+          <Highlighted text={quoteAround(kernVergleich.zitatLv, lvTerms)} dashed={lvTerms} />
+        </span>
+      )}
+      {kernVergleich?.abweichungen.map((abweichung) => (
+        <span key={abweichung.merkmal} className="font-mono text-[11.5px] text-amber">
+          {abweichung.merkmal}: PDF {abweichung.pdf.join(', ') || '-'} · LV{' '}
+          {abweichung.lv.join(', ') || '-'}
+        </span>
+      ))}
       {suggestion.words !== undefined && (
         <span className="truncate font-mono text-[11.5px] text-mute">
           {sorte !== undefined ? 'Grenzt ein: ' : 'Auch im Kurztext: '}

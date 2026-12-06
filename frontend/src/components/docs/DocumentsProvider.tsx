@@ -46,6 +46,8 @@ import { firstPageOf, isPdfFile, openPdf, PdfOpenError, type OpenedPdf } from '.
 import { takeDocs } from '../../lib/docs/pendingDocs';
 import {
   applyKern,
+  findKernFundorte,
+  kernSuggestions,
   restoredKey,
   type KernPruefung,
   type KernVerworfen,
@@ -571,9 +573,44 @@ export function DocumentsProvider({ children }: { children: ReactNode }) {
   if (kern !== null && !kernFits) setKern(null);
   const activeKern = kernFits ? kern : null;
   const raw = wanted && suggested.index === suggestIndex ? suggested.byDoc : NO_SUGGESTIONS;
+  // Eigene Vorschläge des Kerns: nur ihren Text auf der Seite wiederfinden, nichts berechnen.
+  const nodeOf = useMemo(() => {
+    const out = new Map<string, string>();
+    for (const [id, hash] of hashOf) if (!out.has(hash)) out.set(hash, id);
+    return out;
+  }, [hashOf]);
+  const [eigene, setEigene] = useState<{
+    kern: KernPruefung | null;
+    byDoc: ReadonlyMap<string, readonly DocSuggestion[]>;
+  }>({ kern: null, byDoc: NO_SUGGESTIONS });
+  useEffect(() => {
+    if (activeKern === null || activeKern.eigene.length === 0) return;
+    let alive = true;
+    void (async () => {
+      const byDoc = new Map<string, readonly DocSuggestion[]>();
+      for (const doc of docs) {
+        const items = activeKern.eigene.filter((item) => item.doc === doc.id);
+        const pages = [...new Set(items.map((item) => item.page))].sort((a, b) => a - b);
+        const list: DocSuggestion[] = [];
+        for (const page of pages) {
+          if (page < 1 || page > doc.pdf.numPages) continue;
+          const lines = await pageLines(doc, page);
+          if (!alive) return;
+          const here = items.filter((item) => item.page === page);
+          list.push(...kernSuggestions(findKernFundorte(lines.text, here), nodeOf));
+        }
+        if (list.length > 0) byDoc.set(doc.id, list);
+      }
+      setEigene({ kern: activeKern, byDoc });
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [activeKern, docs, nodeOf, pageLines]);
+  const eigeneByDoc = eigene.kern === activeKern ? eigene.byDoc : NO_SUGGESTIONS;
   const { suggestions, dropped } = useMemo(
-    () => applyKern(raw, activeKern, hashOf, restored),
-    [raw, activeKern, hashOf, restored],
+    () => applyKern(raw, activeKern, hashOf, restored, eigeneByDoc),
+    [raw, activeKern, hashOf, restored, eigeneByDoc],
   );
 
   const documents = annotations.documents;

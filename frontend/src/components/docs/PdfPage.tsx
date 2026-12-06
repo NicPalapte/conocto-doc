@@ -422,7 +422,9 @@ function PdfPageView({
               onSuggestion(suggestion, { left: own.left, top: own.bottom + 4 });
             }}
             className={`doc-suggest absolute z-[2] cursor-pointer border-0 border-b-2 border-dashed bg-transparent p-0 ${
-              SUGGEST_BORDER[suggestion.source]
+              suggestion.kernVergleich?.ergebnis === 'weicht_ab'
+                ? 'border-amber'
+                : SUGGEST_BORDER[suggestion.source]
             }`}
             style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height }}
           />
