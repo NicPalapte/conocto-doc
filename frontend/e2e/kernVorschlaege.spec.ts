@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import { oeffneDemo } from './hilfen.ts';
 
-// Eigene Beton-Vorschläge des Kerns (Entscheidung neu-kern-vorschlaege-anzeigen). Die Datei hat
+// Eigene Beton-Vorschläge des Kerns (Entscheidung 0128). Die Datei hat
 // `bauonto export-doc` aus dem Demo-Projekt erzeugt; bei den Deckenplatten ist von Hand eine
 // Abweichung eingebaut (C25/30 statt C20/25 im LV). Alles erfunden.
 const KERN_DATEI = fileURLToPath(new URL('./daten/demo-beton.kern.json', import.meta.url));

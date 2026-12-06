@@ -1,4 +1,4 @@
-# NEU – Eigene Vorschläge des Kerns in Doc anzeigen
+# DOC-0128 – Eigene Vorschläge des Kerns in Doc anzeigen
 
 - **Status:** vorgeschlagen
 - **Datum:** 2026-12-04

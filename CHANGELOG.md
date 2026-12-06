@@ -12,6 +12,14 @@ dem Merge daraus Version und Abschnitt.
 
 ---
 
+## 0.70.0 — 06.12.2026 · Beton-Vorschläge aus Conocto:core
+
+- Eine Prüfung aus Conocto:core bringt jetzt auch **eigene Beton-Vorschläge** des Kerns mit. Sie
+  stehen in der Vorschlagsleiste wie die übrigen.
+- Die Karte zeigt kurz die Stelle im PDF und in der Position; die Klassen, die beide nennen,
+  sind umrandet.
+- **„Beton weicht ab“** in Amber mit beiden Werten, z. B. Festigkeitsklasse PDF C20/25 · LV C25/30.
+
 ## 0.69.0 — 04.12.2026 · Vorschläge vom Kern geprüft · Verknüpfungen mit Karte und Sprungliste
 
 - **Prüfung aus Conocto:core laden:** über „Dokument hinzufügen…“ oder per Ziehen. Vom Kern
