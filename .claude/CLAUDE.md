@@ -139,7 +139,9 @@ Jede Zeile: Funktion – bindende Regel – Entscheidung. Details in der Entsche
     wörtlich gleich (0106). OZ ohne „Pos.“/„OZ“ nur in LV-Schreibweise, nie Kapitelnummer;
     Kurztext nur wörtlich und eindeutig (0108). Prüfung aus Conocto:core
     (`conocto-kern-pruefung-v1`, `lib/docs/kernPruefung.ts`) nur filtern und markieren, nur
-    Sitzung (0126).
+    Sitzung (0126). Eigene Vorschläge des Kerns (`herkunft: kern`) nur anzeigen: Vergleich
+    fertig aus der Datei, Doc sucht nur den Text auf der Seite (eindeutig), rechnet nichts;
+    `pdf-*`-Regeln schalten sie nicht; keine Kapsel „Kern“ (0128).
 - Eine Suchleiste für LV und alle PDFs; PDF-Treffer filtern das LV nie – 0103. Ganzer Kopf auch
   in ausgelagerten Fenstern – 0102.
 - Betonsortenliste im Überblick: Sorte nur aus wörtlichen Klassen, fehlende Angaben nur als
