@@ -19,6 +19,8 @@ kostenlosen GitHub-Konto kein GitHub Pages haben.
 2. Release wie gewohnt: GitHub → **Releases** → **Draft a new release** → neuer Tag
    (z. B. `v0.72.0`, Version aus `frontend/package.json`), Ziel `main` → **Publish release**.
 3. **Actions** → Lauf „Beta veröffentlichen“ muss grün sein. Danach gibt es den Branch `beta`.
+   Der Lauf schreibt mit dem Bot-Schlüssel `BOT_SCHLUESSEL` (gibt es schon für „Nummer und
+   Version“, sonst [bot-schluessel.md](bot-schluessel.md)).
 
 Ohne diesen Schritt: Cloudflare findet in Schritt 2 keinen Branch `beta` und baut nichts.
 
@@ -52,11 +54,16 @@ Das vorhandene Cloudflare-Projekt der Arbeitsversion (dev.conocto.app) ersetzt d
    → **Enable access policy**. Damit braucht jede Vorschau eine Anmeldung.
 2. **Settings** → **Builds** → **Branch control** → Preview branch: **All non-Production
    branches** (meist schon so).
-3. Prüfen: eine Adresse `https://<branch>.conocto.pages.dev/` öffnen. Erst kommt die
+3. Die feste Adresse `conocto.pages.dev` schützt Schritt 1 nicht. Dort läuft die
+   Arbeitsversion mit allem. Cloudflare → **Zero Trust** → **Access** → **Applications** →
+   die Application von dev.conocto.app öffnen → bei den Adressen (**Public hostname**)
+   `conocto.pages.dev` ergänzen → **Save**.
+4. Prüfen: eine Adresse `https://<branch>.conocto.pages.dev/` öffnen. Erst kommt die
    Anmeldung, dann die App. Branch-Name klein, `/` wird `-`, lange Namen werden gekürzt.
    Den genauen Link zeigt Cloudflare unter **Deployments**, und GitHub am PR.
 
-Ohne Schritt 3.1: jede Vorschau ist für jeden mit dem Link offen, mit allen Funktionen.
+Ohne Schritt 3.1 oder 3.3: Vorschau bzw. Arbeitsversion sind für jeden mit dem Link offen,
+mit allen Funktionen. Die Vision wäre trotz privatem Repo sichtbar.
 
 ## Schritt 4 – doc.conocto.app umziehen
 
@@ -66,7 +73,8 @@ Ohne Schritt 3.1: jede Vorschau ist für jeden mit dem Link offen, mit allen Fun
    domain** → `doc.conocto.app` → **Activate domain**. Cloudflare legt den DNS-Eintrag selbst an.
 3. Nach ein paar Minuten: https://doc.conocto.app/ zeigt den LV-Viewer.
 4. Zero Trust prüfen: Cloudflare → **Zero Trust** → **Access** → **Applications**. Der Schutz
-   darf nur für `dev.conocto.app` gelten, nicht für `doc.conocto.app` oder `*.conocto.app`.
+   gilt für `dev.conocto.app` und `conocto.pages.dev`, nicht für `doc.conocto.app` oder
+   `*.conocto.app`. Sonst müssten Tester sich anmelden.
 
 Gleiche Adresse heißt gleicher Speicher im Browser: Projekt, Notizen und Regeln der Tester
 bleiben. Ohne Schritt 4.1 lässt Cloudflare die Adresse nicht zu (Eintrag schon belegt).
@@ -111,7 +119,7 @@ Ohne 6.4: nichts Schlimmes, der Branch liegt nur herum.
 | ------------------------------------- | ------------------------------------------------------------- |
 | doc.conocto.app zeigt alle Funktionen | Schritt 2.3: `VITE_NUR_LV=1` fehlt. Eintragen, neu bauen.     |
 | doc.conocto.app zeigt alten Stand     | Release vergessen? Schritt 1.2. Lauf „Beta veröffentlichen“.  |
-| Vorschau ohne Anmeldung offen         | Schritt 3.1                                                   |
+| Vorschau ohne Anmeldung offen         | Schritt 3.1 und 3.3                                           |
 | Lauf „Link zur Arbeitsversion“ rot    | Im privaten Repo ohne Pro gibt es keine Environments. Unter   |
 |                                       | **Actions** den Workflow → „…“ → **Disable workflow**.        |
 | Zurück auf eine ältere Beta           | **Actions** → „Beta veröffentlichen“ → **Run workflow** → bei |

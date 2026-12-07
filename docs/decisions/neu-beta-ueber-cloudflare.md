@@ -28,11 +28,14 @@
   - `uebernahme.html` liegt im selben Build und bleibt unter doc.conocto.app erreichbar.
 - **Release bleibt ein Tag `v…`:** neuer Workflow `beta-veroeffentlichen.yml` setzt bei jedem
   Tag den Branch `beta` auf genau diesen Stand. Cloudflare baut ihn dann. Von Hand startbar,
-  auch für einen älteren Tag (zurück auf eine frühere Beta).
+  auch für einen älteren Tag (zurück auf eine frühere Beta). Geschrieben wird mit dem
+  vorhandenen Bot-Schlüssel: das Workflow-Token darf keine geänderten Workflow-Dateien pushen.
 - **Branch `beta` nur durch diesen Workflow.** Nie von Hand committen.
 - **Vorschau je Branch statt `/preview`:** das vorhandene Cloudflare-Projekt (Arbeitsversion)
   baut jeden Push auf jeden Branch selbst. Adresse `https://<branch>.conocto.pages.dev/`
   (Branch-Name klein, `/` wird `-`). Geschützt über „Enable access policy“ (Zero Trust).
+  Die feste Adresse `conocto.pages.dev` deckt das nicht ab; sie kommt in die Zero-Trust-Regel
+  von dev.conocto.app.
   `pr-preview.yml` und `deploy-pages.yml` entfallen, ebenso der Branch `gh-pages` als Quelle.
 - **CI spart Minuten:** Lint, Format, Typecheck, Vitest, Build laufen weiter bei jedem PR-Push.
   Die Browser-Tests (Playwright, zwei Läufe) nur noch, wenn der PR „bereit“ ist oder das Label

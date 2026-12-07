@@ -13,8 +13,9 @@ on:
     tags: ['v*']
   workflow_dispatch:
 
+# Geschrieben wird über den Bot-Schlüssel, das Workflow-Token braucht nur Leserechte.
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: beta
@@ -30,12 +31,15 @@ jobs:
           echo "::error::Bitte bei „Use workflow from“ einen Tag v… wählen, keinen Branch."
           exit 1
 
+      # Bot-Schlüssel statt Workflow-Token: das Token darf keine Dateien unter .github/workflows/
+      # ändern, und zwischen zwei Releases ändern sich Workflows oft. Der Deploy-Key darf das.
+      # Einrichtung: docs/setup/bot-schluessel.md.
       - uses: actions/checkout@v4
         with:
           fetch-depth: 1
+          ssh-key: ${{ secrets.BOT_SCHLUESSEL }}
 
       # --force: auch ein älterer Tag darf die Beta wieder setzen (zurückrollen).
-      # Push über das Workflow-Token startet keine weiteren Workflows; Cloudflare hört trotzdem
-      # auf den Push, weil es über seine eigene GitHub-App benachrichtigt wird.
+      # Cloudflare hört auf den Push über seine eigene GitHub-App.
       - name: Branch beta setzen
         run: git push --force origin "HEAD:refs/heads/beta"

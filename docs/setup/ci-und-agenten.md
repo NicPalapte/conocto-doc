@@ -53,7 +53,7 @@ workflow**. Betrifft nur den gewählten Workflow.
 | Symptom                                | Wahrscheinliche Ursache                                        |
 | -------------------------------------- | -------------------------------------------------------------- |
 | Keine Vorschau am PR                   | Cloudflare-Projekt baut keine Branches → Anleitung Schritt 3.2 |
-| Vorschau ohne Anmeldung offen          | „Enable access policy“ fehlt → Anleitung Schritt 3.1           |
+| Vorschau ohne Anmeldung offen          | Zugriffsschutz fehlt → Anleitung Schritt 3.1 und 3.3           |
 | Browser-Tests laufen nicht             | PR ist Entwurf ohne Label `e2e` – so gewollt                   |
 | Bot-Lauf „Nummer und Version“ rot      | Bot-Schlüssel fehlt → [bot-schluessel.md](bot-schluessel.md)   |
 | doc.conocto.app bleibt auf altem Stand | Release vergessen oder Lauf „Beta veröffentlichen“ rot         |
