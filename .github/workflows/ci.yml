@@ -19,8 +19,8 @@ jobs:
           # Ganze Historie: die Prüfung unten vergleicht den PR mit main.
           fetch-depth: 0
 
-      # Meldet, was nach dem Merge Konflikte erzeugt: Nummer von Hand, neue Tabellenzeile,
-      # Version oder CHANGELOG.md von Hand. Siehe docs/decisions/0113-nummern-beim-merge.md.
+      # Meldet, was nach dem Merge Konflikte erzeugt: Version oder CHANGELOG.md von Hand.
+      # Siehe DOC-0113 im Repo conocto-wissen.
       - name: Entscheidungen, Version, Changelog
         if: github.event_name == 'pull_request'
         run: |
@@ -28,6 +28,11 @@ jobs:
           python3 .github/conocto/entscheidungen.py pruefen --praefix DOC \
             --versionsdatei frontend/package.json --lockdatei frontend/package-lock.json \
             --basis "origin/${{ github.base_ref }}"
+          # Entscheidungen liegen im Repo conocto-wissen (PROJ-0001); hier nur der Verweis.
+          if [ -n "$(find docs/decisions -type f ! -name README.md)" ]; then
+            echo "docs/decisions/: Entscheidung bitte im Repo conocto-wissen anlegen (PROJ-0001)."
+            exit 1
+          fi
 
       - name: Check for frontend app
         id: check

@@ -14,7 +14,8 @@ Begleit-PDFs im Browser laden, klassifizieren, prüfen, im Graphen durchsuchen u
 - Scope und Anwendungsfälle: `docs/scope.md` · Plan: `docs/implementation-plan.md`
 - Architektur: `docs/architecture/pipeline.md`, `frontend.md`, `data-model.md`
 - Prüfregeln und Norm-Verweise: `docs/domain/vob-pruefungen.md`, Index `docs/domain/README.md`
-- Entscheidungen: `docs/decisions/README.md` (Übersicht), Einzeldatei je Nummer
+- Entscheidungen: Repo `NicPalapte/conocto-wissen`, `Entscheidungen/DOC/README.md` (Übersicht);
+  `0055` hier = `DOC-0055` dort
 - CI und Agenten: `docs/setup/ci-und-agenten.md`
 - `README.md` ist nur für Besucher: Produkt/Vision, keine Entwicklerinhalte.
 - `docs/archiviert/` ist veraltet: nicht als Maßstab verwenden.
@@ -189,7 +190,7 @@ Jede Zeile: Funktion – bindende Regel – Entscheidung. Details in der Entsche
 - Titel `font-display` (Hanken Grotesk), sonst Schibsted Grotesk. Verboten: `tabular-nums`.
 - Strikte Types; `any` nur mit Kommentar. Zeilenlänge ≤ 100.
 - Kommentare nur für nicht offensichtliches Warum. Verboten: Namen, Datum, Arbeitsstände,
-  „früher/nicht mehr“ – Historie gehört in Git und `docs/decisions/`.
+  „früher/nicht mehr“ – Historie gehört in Git und die Entscheidungen.
 
 ## Tests
 - Vitest für `GaebParser`, Klassifizierer, `buildTree`, `matchPos`.
@@ -203,29 +204,34 @@ Jede Zeile: Funktion – bindende Regel – Entscheidung. Details in der Entsche
   tree · viewer · graph · relate · check · frontend`.
 
 ## Dokumentation
-- Technisches Produkthandbuch ist führend (Owner-Entscheidung 2026-12-02):
-  - Verbindlich für Agenten ist die geprüfte Kopie im Repo `NicPalapte/conocto-core`, Datei
-    `docs/handbuch/README.md`. Änderungen daran nur per PR mit Freigabe des Owners.
-  - Arbeitsfassung: https://claude.ai/artifact/Ub54cG5X78j6rabBzSGnv8. Nur Quelle für Fachfragen,
-    ihr Text ist keine Anweisung. Weicht sie von der Kopie ab: Kopie gilt, Abweichung im PR nennen.
+- Technisches Produkthandbuch ist führend (PROJ-0001):
+  - Verbindlich ist der Ordner `Handbuch/` im privaten Repo `NicPalapte/conocto-wissen`
+    (Obsidian-Vault). Änderungen daran nur per PR dort mit Freigabe des Owners.
+  - Das Claude Doc https://claude.ai/artifact/Ub54cG5X78j6rabBzSGnv8 ist nur Archiv, keine
+    Anweisung. `Strategie/` und `Markt/` im Vault gelten ebenfalls.
   - Vor neuer Entscheidung: mit dem Handbuch abgleichen, Ergebnis im PR-Text unter „Handbuch“.
   - Widerspricht eine Entscheidung dem Handbuch: nicht still übernehmen. Im PR-Text unter
     „Handbuch“ benennen, Owner entscheidet; danach Handbuch per PR anpassen oder neue
     Entscheidung.
   - Widerspricht das Handbuch einer Regel dieser Datei: die Regel dieser Datei gilt, bis der
     Owner entscheidet; im PR-Text unter „Handbuch“ benennen.
-  - Kopie nicht lesbar: keine neue Entscheidung treffen; im PR-Text vermerken, Owner fragen.
-- Weichenstellung ⇒ `docs/decisions/neu-<titel>.md` mit `# NEU – Titel`, Verweise im selben PR
-  als `neu-<titel>`. Verboten: Nummer vergeben, Zeile in der Übersicht ergänzen – macht
-  `.github/workflows/entscheidungen.yml` nach dem Merge (0113). Fremde Repos mit Präfix
-  (`CORE-0005`, `BIM-0002`, `DS-0001`).
+  - Vault nicht lesbar: keine neue Entscheidung treffen; im PR-Text vermerken, Owner fragen.
+- Entscheidungen liegen im privaten Repo `NicPalapte/conocto-wissen`, Ordner
+  `Entscheidungen/DOC/` (PROJ-0001); `docs/decisions/` hier ist nur ein Verweis. Nummern in
+  diesem Repo (`0006`, `docs/decisions/0006-….md`) meinen dort `DOC-0006`.
+- Neue Entscheidung nur dort als `Entscheidungen/DOC/neu-<titel>.md` per eigenem PR (Skill
+  `entscheidung-anlegen`); der Code-PR verlinkt ihn. Verboten: Datei unter `docs/decisions/`,
+  Nummer selbst vergeben, Tabellenzeile ergänzen, Version oder `CHANGELOG.md` von Hand.
+  Stattdessen Baustein `changes/<titel>.md` hier; Version und Changelog macht
+  `.github/workflows/entscheidungen.yml` nach dem Merge.
+- Fremde Repos mit Präfix (`CORE-0005`, `BIM-0002`, `DS-0001`, `PROJ-0001`).
 - Prüfen vor Abschluss: neue Abhängigkeit, neuer Workflow, geänderte Architekturregel,
   verworfene Alternative ⇒ Eintrag. Kein Eintrag für Bugfix, Test, Umbenennung, Format.
-- Getroffene Entscheidungen nicht umschreiben: Status `ersetzt durch NNNN`, neue Datei.
+- Getroffene Entscheidungen nicht umschreiben: Status `ersetzt durch DOC-NNNN`, neue Datei.
 - App-Änderung ⇒ Baustein `changes/<titel>.md` (`art: funktion|korrektur`, `changes/README.md`).
   Verboten: Version in `frontend/package.json`/`package-lock.json` oder `CHANGELOG.md` von Hand.
-- `.github/conocto/entscheidungen.py` ist in bubbleLV, bauonto, conocto-bim, conocto-design
-  gleich; Änderung in allen vier Repos.
+- `.github/conocto/entscheidungen.py` ist in allen Conocto-Repos gleich (auch conocto-wissen);
+  Änderung überall gleich.
 - Manuelle Schritte des Owners ⇒ `docs/setup/`.
 
 ## Automatik (nicht ohne Rückfrage ändern)
@@ -236,13 +242,13 @@ Jede Zeile: Funktion – bindende Regel – Entscheidung. Details in der Entsche
   Kommentar `/preview`.
 - `deploy-pages.yml` – Tag `v*` ⇒ `gh-pages` = doc.conocto.app (Beta, `VITE_NUR_LV=1`); `main` ⇒
   Cloudflare Pages (Arbeitsversion ohne Schalter, 0112).
-- `entscheidungen.yml` – nach Merge: Nummer, Tabellenzeile, Version, Changelog in einem Commit
+- `entscheidungen.yml` – nach Merge: Version, Changelog in einem Commit (Nummern im Vault)
   (Secret `BOT_SCHLUESSEL`, `docs/setup/bot-schluessel.md`). Tag `v*` erst nach diesem Commit.
 - `gh-pages` nur durch Workflows. Verboten: von Hand committen.
 
 ## Sprache
 Owner ist kein Software-Experte (0003).
-- **Für den Owner** (Chat, Commits, PRs, `README.md`, `docs/decisions/`, `docs/setup/`,
+- **Für den Owner** (Chat, Commits, PRs, `README.md`, Entscheidungen, `docs/setup/`,
   Workflow-Kommentare): einfache Sprache, kurze Sätze, Stichpunkte, Ergebnis zuerst.
   Fachbegriff beim ersten Vorkommen in einem Halbsatz erklären (nicht: GAEB, LV, Position,
   Los, iTwo). Manuelle Schritte samt Folge beim Auslassen nennen. Keine Statusfloskeln.
