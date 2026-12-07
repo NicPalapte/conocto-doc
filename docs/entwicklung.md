@@ -110,9 +110,8 @@ bubble/
 │   ├── decisions/                # Warum das Projekt so gebaut ist (eine Datei je Entscheidung)
 │   └── setup/                    # Einmalige Handgriffe für den Repo-Owner
 ├── .github/workflows/
-│   ├── ci.yml                    # Lint, Format, Typecheck, Test, Build bei jedem PR
-│   ├── pr-preview.yml            # Preview-App je PR
-│   ├── deploy-pages.yml          # Release v… → gh-pages → doc.conocto.app
+│   ├── ci.yml                    # Lint, Format, Typecheck, Test, Build; e2e bei PR „bereit“
+│   ├── beta-veroeffentlichen.yml # Release v… → Branch beta → Cloudflare → doc.conocto.app
 │   └── entscheidungen.yml        # nach Merge: Nummer, Version, Changelog (Bot)
 ├── .claude/
 │   ├── CLAUDE.md                 # Coding-Agent-Instruktionen
@@ -154,48 +153,38 @@ Details → [docs/scope.md](scope.md) · Umsetzungsplan →
 
 ---
 
-## Deployment und Previews (GitHub Pages)
+## Deployment und Vorschauen (Cloudflare Pages)
 
-Die App ist ein statisches Bundle. Der Viewer liegt über GitHub Pages unter
-**https://doc.conocto.app/** (DNS bei Cloudflare,
-[Entscheidung 0082](decisions/0082-eigene-domain.md),
-[0121](decisions/0121-doc-eigene-adresse.md)). Eine Startseite gibt es nicht mehr: der Build
-legt den Viewer in die Wurzel und unter `doc/`. `conocto.app` leitet auf doc.conocto.app
-weiter (Cloudflare-Regel, [Anleitung](setup/conocto-app-weiterleitung.md)); `conocto.app/doc/`
-nimmt dabei die gespeicherten Daten mit.
+Die App ist ein statisches Bundle. Alles liefert Cloudflare Pages aus, GitHub baut nichts davon
+(Entscheidung neu-beta-ueber-cloudflare). Eine Startseite gibt es nicht mehr: der Build legt den
+Viewer in die Wurzel und unter `doc/`. `conocto.app` leitet auf doc.conocto.app weiter
+(Cloudflare-Regel, [Anleitung](setup/conocto-app-weiterleitung.md)); `conocto.app/doc/` nimmt
+dabei die gespeicherten Daten mit ([0121](decisions/0121-doc-eigene-adresse.md)).
 
-Zwei Ausgaben aus demselben Code (Entscheidung `0129`): das Release baut mit
-`VITE_NUR_LV=1` und zeigt nur den LV-Viewer. Die Arbeitsversion und `npm run build` ohne
-Schalter zeigen alles. Den Schalter liest nur `frontend/src/lib/edition.ts`.
+Zwei Ausgaben aus demselben Code (Entscheidung `0129`): die Beta baut mit `VITE_NUR_LV=1` und
+zeigt nur den LV-Viewer. Die Arbeitsversion und `npm run build` ohne Schalter zeigen alles. Den
+Schalter liest nur `frontend/src/lib/edition.ts`.
 
-| Was            | Wann                               | Wo                                                   |
-| -------------- | ---------------------------------- | ---------------------------------------------------- |
-| Stabile Beta   | Release (Tag `v…`) oder manuell    | `https://doc.conocto.app/`, nur LV-Viewer            |
-| Arbeitsversion | Push auf `main` (Cloudflare Pages) | `https://dev.conocto.app/`, per Zero Trust geschützt |
-| Preview je PR  | Kommentar `/preview` im PR         | `https://doc.conocto.app/pr-preview/pr-<nummer>/`    |
-| … öffentlich   | im selben Lauf, mit Schalter       | `…/pr-preview/pr-<nummer>/oeffentlich/`              |
+| Was            | Wann                                | Wo                                                   |
+| -------------- | ----------------------------------- | ---------------------------------------------------- |
+| Stabile Beta   | Release (Tag `v…`)                  | `https://doc.conocto.app/`, nur LV-Viewer            |
+| Arbeitsversion | Push auf `main`                     | `https://dev.conocto.app/`, per Zero Trust geschützt |
+| Vorschau       | jeder Push auf einen anderen Branch | `https://<branch>.conocto.pages.dev/`, Zero Trust    |
 
-- [`deploy-pages.yml`](../.github/workflows/deploy-pages.yml) baut `frontend/` und schreibt
-  das Ergebnis in den Branch `gh-pages` (Wurzelverzeichnis). Manuell auslösbar über
-  _Actions → Deploy to GitHub Pages → Run workflow_, damit lässt sich auch ein
-  Feature-Branch testweise veröffentlichen.
-- [`pr-preview.yml`](../.github/workflows/pr-preview.yml) legt auf den Kommentar `/preview`
-  eine eigene Version unter `pr-preview/pr-<nummer>/` ab und postet den Link als Kommentar.
-  Aufgeräumt wird hier nicht: Die Preview eines geschlossenen PRs entfernt
-  `deploy-pages.yml` beim nächsten Release — er übernimmt dann nur noch die
-  Previews der offenen Pull Requests
-  ([Entscheidung 0007](decisions/0007-previews-im-deploy-aufraeumen.md)).
-- Der Branch `gh-pages` wird ausschließlich von diesen Workflows verwaltet — dort nie
-  von Hand committen.
+- Cloudflare-Projekt der Arbeitsversion: baut `main` und jeden anderen Branch als Vorschau.
+  Branch-Name klein, `/` wird `-`, lange Namen gekürzt; den genauen Link zeigt Cloudflare.
+- Cloudflare-Projekt `conocto-beta`: baut nur den Branch `beta`, mit `VITE_NUR_LV=1`.
+- [`beta-veroeffentlichen.yml`](../.github/workflows/beta-veroeffentlichen.yml) setzt bei jedem
+  Tag `v…` den Branch `beta` auf diesen Stand. Von Hand mit einem älteren Tag: zurück auf eine
+  frühere Beta. `beta` nie von Hand ändern.
+- Einstellungen beider Projekte (nur im Dashboard): Root `frontend`, Build
+  `npm ci && npm run build`, Ausgabe `dist`, `NODE_VERSION=22.18.0`.
+  Einrichtung: [`docs/setup/repo-privat-cloudflare.md`](setup/repo-privat-cloudflare.md).
+- Die öffentliche Ausgabe prüfen vor dem Merge die Browser-Tests `*.oeffentlich.spec.ts`
+  (`VITE_NUR_LV=1 npm run e2e`).
 
-Einmalig im Repo einzustellen: _Settings → Pages → Source: **Deploy from a branch**,
-Branch `gh-pages` / `(root)`_. Schritt-für-Schritt: [`docs/setup/ci-und-agenten.md`](setup/ci-und-agenten.md).
-
-Project Pages liegen unter `/<repo>/`, deshalb baut der Workflow mit
-`--base=/<repo-name>/` (Previews entsprechend mit dem Unterordner). Lokal
-(`npm run dev`, `npm run build`) bleibt die Base `/`. Die Fachdaten-Regel gilt
-unverändert: Pages liefert nur statische Dateien aus, die GAEB-Datei verlässt den
-Browser nicht.
+Die Fachdaten-Regel gilt unverändert: Cloudflare liefert nur statische Dateien aus, die
+GAEB-Datei verlässt den Browser nicht.
 
 ---
 

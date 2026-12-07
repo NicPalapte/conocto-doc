@@ -82,7 +82,8 @@ GAEB-DA-XML-Parser hinter `GaebParser`.
 - Eine Seite (`0129`): Viewer `frontend/doc/index.html`, Build kopiert ihn
   in die Wurzel (`viewerInRoot` in `vite.config.ts`). Verboten: Startseite wieder einführen.
   Demo nur über `?demo=projekt` (`takeDemoFromUrl`).
-- Zwei Ausgaben: `VITE_NUR_LV=1` nur in `deploy-pages.yml` (und `oeffentlich/` der Preview).
+- Zwei Ausgaben: `VITE_NUR_LV=1` nur im Cloudflare-Projekt `conocto-beta` und im e2e-Schritt
+  „öffentliche Ausgabe“ in `ci.yml`.
   Schalter nur über `nurLv()`/`paneHidden()` in `frontend/src/lib/edition.ts` lesen.
   Öffentlich fehlen PDF, Bereich „Dokument“, Kern-Prüfung, Plan-Messung, PDF-Regeln und
   -Tourkapitel; Funktion ausblenden, nie löschen; Gespeichertes nie verwerfen. Neuer Einstieg in
@@ -229,16 +230,18 @@ Jede Zeile: Funktion – bindende Regel – Entscheidung. Details in der Entsche
 - Manuelle Schritte des Owners ⇒ `docs/setup/`.
 
 ## Automatik (nicht ohne Rückfrage ändern)
-- `ci.yml` – Lint, Format, Typecheck, Test, Build je PR.
+- `ci.yml` – Lint, Format, Typecheck, Test, Build je PR-Push und auf `main`; e2e nur bei PR
+  „bereit“ oder Label `e2e` (Actions-Minuten, neu-beta-ueber-cloudflare).
 - Kein Review-Agent in der CI. Review je PR nur über `/code-review --comment` aus der
   Claude-Sitzung; Funde stehen als Kommentar im PR (`0124`).
-- `pr-preview.yml` – Preview unter `pr-preview/pr-<nr>/` und `…/oeffentlich/`, nur auf
-  Kommentar `/preview`.
-- `deploy-pages.yml` – Tag `v*` ⇒ `gh-pages` = doc.conocto.app (Beta, `VITE_NUR_LV=1`); `main` ⇒
-  Cloudflare Pages (Arbeitsversion ohne Schalter, 0112).
+- Vorschau je Branch: Cloudflare baut jeden Push selbst, `https://<branch>.conocto.pages.dev/`
+  (Zero Trust). Verboten: `/preview`-Kommentar, `pr-preview.yml`, GitHub Pages.
+- `beta-veroeffentlichen.yml` – Tag `v*` ⇒ Branch `beta` ⇒ Cloudflare `conocto-beta` =
+  doc.conocto.app (`VITE_NUR_LV=1`); `main` ⇒ Cloudflare Arbeitsversion ohne Schalter (0112).
+- Repo privat ohne Rulesets: GitHub erzwingt keine grüne CI. Merge nur bei grüner CI.
 - `entscheidungen.yml` – nach Merge: Nummer, Tabellenzeile, Version, Changelog in einem Commit
   (Secret `BOT_SCHLUESSEL`, `docs/setup/bot-schluessel.md`). Tag `v*` erst nach diesem Commit.
-- `gh-pages` nur durch Workflows. Verboten: von Hand committen.
+- `beta` nur durch `beta-veroeffentlichen.yml`. Verboten: von Hand committen.
 
 ## Sprache
 Owner ist kein Software-Experte (0003).

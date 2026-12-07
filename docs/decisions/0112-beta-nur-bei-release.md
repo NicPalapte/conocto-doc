@@ -2,6 +2,7 @@
 
 - **Status:** akzeptiert
 - **Datum:** 2026-11-16
+- **Teilweise ersetzt durch:** neu-beta-ueber-cloudflare (Beta kommt aus Cloudflare, Tag bleibt)
 - **Betrifft:** `.github/workflows/deploy-pages.yml`, `.github/workflows/pr-preview.yml`,
   `docs/entwicklung.md`
 - **Ergänzt:** 0007 (Previews im Deploy aufräumen), 0082 (eigene Domain)

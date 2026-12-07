@@ -1,0 +1,41 @@
+name: Beta veröffentlichen
+
+# Was macht dieser Workflow?
+# Setzt bei jedem Release (Tag `v…`) den Branch `beta` auf genau den Stand dieses Tags.
+# Cloudflare Pages (Projekt `conocto-beta`) baut `beta` mit `VITE_NUR_LV=1` und liefert ihn
+# unter https://doc.conocto.app/ aus. Gebaut wird hier nichts, das kostet kaum Minuten.
+# Von Hand startbar, auch mit einem älteren Tag („Use workflow from“): zurück auf eine frühere Beta.
+# Entscheidung „Beta über Cloudflare, Repo kann privat werden“, Anleitung
+# docs/setup/repo-privat-cloudflare.md. Branch `beta` nie von Hand ändern.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: beta
+  cancel-in-progress: false
+
+jobs:
+  beta:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Nur von einem Tag
+        if: github.ref_type != 'tag'
+        run: |
+          echo "::error::Bitte bei „Use workflow from“ einen Tag v… wählen, keinen Branch."
+          exit 1
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      # --force: auch ein älterer Tag darf die Beta wieder setzen (zurückrollen).
+      # Push über das Workflow-Token startet keine weiteren Workflows; Cloudflare hört trotzdem
+      # auf den Push, weil es über seine eigene GitHub-App benachrichtigt wird.
+      - name: Branch beta setzen
+        run: git push --force origin "HEAD:refs/heads/beta"

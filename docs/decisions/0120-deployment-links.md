@@ -2,6 +2,7 @@
 
 - **Status:** akzeptiert
 - **Datum:** 2026-11-19
+- **Teilweise ersetzt durch:** neu-beta-ueber-cloudflare (Link „Beta“ entfällt)
 - **Betrifft:** `.github/workflows/deploy-pages.yml`, `.github/workflows/arbeitsversion-link.yml`
 - **Ergänzt:** 0112 (conocto.app nur bei Release, main zu Cloudflare)
 

@@ -146,13 +146,13 @@ function doNotTrack(): boolean {
 
 /**
  * Zählen nur auf der Live-Seite: nicht im Dev-Server, nicht in Tests, nicht in
- * PR-Vorschauen und nicht, wenn der Browser „Do Not Track“ meldet.
+ * Vorschauen (`*.pages.dev`) und nicht, wenn der Browser „Do Not Track“ meldet.
  */
 function isEnabled(): boolean {
   if (!import.meta.env.PROD || !switchedOn() || typeof window === 'undefined') return false;
-  const { hostname, pathname } = window.location;
+  const { hostname } = window.location;
   if (hostname === 'localhost' || hostname === '127.0.0.1') return false;
-  if (pathname.includes('/pr-preview/')) return false;
+  if (hostname.endsWith('.pages.dev')) return false;
   return !doNotTrack();
 }
 

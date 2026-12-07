@@ -2,6 +2,7 @@
 
 - **Status:** vorgeschlagen
 - **Datum:** 2026-11-20
+- **Teilweise ersetzt durch:** neu-beta-ueber-cloudflare (doc.conocto.app kommt aus Cloudflare, Umzug bleibt)
 - **Betrifft:** `frontend/src/lib/persist/umzug.ts`, `frontend/uebernahme.html`,
   `frontend/src/main.tsx`, `frontend/public/CNAME`, `.github/workflows/deploy-pages.yml`,
   `.github/workflows/pr-preview.yml`

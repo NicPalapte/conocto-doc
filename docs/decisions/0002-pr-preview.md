@@ -2,6 +2,7 @@
 
 - **Status:** akzeptiert
 - **Datum:** 2026-09-09
+- **Teilweise ersetzt durch:** neu-beta-ueber-cloudflare (Vorschau über `gh-pages` entfällt)
 - **Betrifft:** CI, Deployment
 - **Teilweise überholt durch:**
   [0007 – Previews werden beim Deploy aufgeräumt](0007-previews-im-deploy-aufraeumen.md).
