@@ -5,7 +5,7 @@ name: PR-Preview
 #   https://doc.conocto.app/pr-preview/pr-<nummer>/             (Arbeitsversion, alles)
 #   https://doc.conocto.app/pr-preview/pr-<nummer>/oeffentlich/ (wie doc.conocto.app, nur LV)
 # Die zweite ist mit `VITE_NUR_LV=1` gebaut wie das Release (Entscheidung
-# neu-oeffentlich-nur-lv), damit sich beide Ausgaben vor dem Merge prüfen lassen.
+# „Öffentliche Seite nur als LV-Viewer“), damit sich beide Ausgaben vor dem Merge prüfen lassen.
 # Der Link wird automatisch als Kommentar in den PR geschrieben.
 #
 # Aufgeräumt wird hier NICHT. Die Preview eines geschlossenen PRs entfernt der

@@ -5,7 +5,7 @@ name: Deploy to GitHub Pages
 # GitHub Pages liefert diesen Branch unter der eigenen Domain aus:
 #   https://doc.conocto.app/  (Datei frontend/public/CNAME, Entscheidung „Viewer auf eigener Adresse doc.conocto.app“)
 # Öffentliche Ausgabe: nur der LV-Viewer, gebaut mit `VITE_NUR_LV=1` (Entscheidung
-# neu-oeffentlich-nur-lv). Die Arbeitsversion (main → Cloudflare Pages) baut ohne Schalter.
+# „Öffentliche Seite nur als LV-Viewer“). Die Arbeitsversion (main → Cloudflare Pages) baut ohne Schalter.
 #
 # Warum über einen Branch und nicht mehr über das Pages-Artefakt?
 # Nur so können die PR-Previews (pr-preview.yml) im selben Pages-Auftritt unter
