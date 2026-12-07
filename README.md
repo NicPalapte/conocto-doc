@@ -52,7 +52,7 @@ Conocto kalkuliert nicht und ersetzt keine AVA-Software. Es hilft beim Lesen.
 ## Für Entwickler
 
 Aufbau, Befehle und Abläufe im Repo: [`docs/entwicklung.md`](docs/entwicklung.md) ·
-Entscheidungen: [`docs/decisions/`](docs/decisions/README.md)
+Entscheidungen: im privaten Projekt-Repo, siehe [`docs/decisions/`](docs/decisions/README.md)
 
 ## Lizenz
 

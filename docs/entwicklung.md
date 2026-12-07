@@ -150,7 +150,7 @@ GAEB-Export, LLM-Klassifizierung, jede Server-Komponente.
 
 Details → [docs/scope.md](scope.md) · Umsetzungsplan →
 [docs/implementation-plan.md](implementation-plan.md) · Kursänderung →
-[docs/decisions/0006-fokus-lv-verstehen.md](decisions/0006-fokus-lv-verstehen.md)
+DOC-0006 (Fokus LV verstehen, [Entscheidungen](decisions/README.md))
 
 ---
 
@@ -224,7 +224,7 @@ Die vollständigen Vorgaben für den Coding-Agenten stehen in
 - **Conventional Commits** — `feat|fix|refactor|test|chore|docs|perf(<scope>): <beschreibung>`
 - **Linting** läuft automatisch via Claude Code Hook nach jedem Edit/Write
 - **Einfache Sprache** in allen Texten für den Repo-Owner, kurz und stichpunktartig
-- **Entscheidungen** werden in [`docs/decisions/`](decisions/README.md) festgehalten —
-  eine Datei je Weichenstellung, Kriterien und Vorlage stehen im Index
+- **Entscheidungen** stehen im Repo `conocto-wissen`, Ordner `Entscheidungen/DOC/`
+  ([Verweis](decisions/README.md)) — eine Datei je Weichenstellung, Skill `entscheidung-anlegen`
 
 Vollständiges PRD: [Notion](https://www.notion.so/35a380b03be5817ba3d4f7a83474320a)

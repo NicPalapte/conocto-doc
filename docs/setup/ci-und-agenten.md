@@ -129,4 +129,4 @@ Betrifft nur den gewählten Workflow, der Rest läuft weiter.
 | Kein Preview-Link am Pull Request                | Erst `/preview` kommentieren – siehe Tabelle oben             |
 | Preview eines geschlossenen PRs noch erreichbar  | So gewollt: sie fällt beim nächsten Merge nach `main` weg     |
 
-Hintergrund und Begründungen: [`docs/decisions/`](../decisions/README.md).
+Hintergrund und Begründungen: Repo `conocto-wissen`, siehe [`docs/decisions/`](../decisions/README.md).
