@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// Öffentliche Ausgabe (Entscheidung neu-oeffentlich-nur-lv), gebaut mit `VITE_NUR_LV=1`:
+// Öffentliche Ausgabe (Entscheidung 0129), gebaut mit `VITE_NUR_LV=1`:
 // Viewer in der Wurzel, Demo nur als LV, kein PDF, kein Bereich „Dokument“.
 
 const tourAngebot = (page: Page) => page.getByRole('dialog').filter({ hasText: 'Tour starten' });

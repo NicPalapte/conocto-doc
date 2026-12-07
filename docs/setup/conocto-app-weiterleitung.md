@@ -1,7 +1,7 @@
 # conocto.app auf doc.conocto.app weiterleiten
 
 Ergebnis: Wer **conocto.app** aufruft, landet sofort auf **https://doc.conocto.app/**. Eine
-Startseite gibt es nicht mehr (Entscheidung `neu-oeffentlich-nur-lv`).
+Startseite gibt es nicht mehr (Entscheidung `0129`).
 
 Dauer: etwa 5 Minuten. Erst nach dem Merge des PRs „Öffentliche Seite nur als LV-Viewer“.
 

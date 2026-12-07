@@ -59,7 +59,7 @@ interface Geladen {
 
 // Der Dateidialog unterscheidet Groß- und Kleinschreibung der Endung je nach System.
 // PDFs dürfen mit (Entscheidung 0110): sie öffnen neben dem LV im Bereich „Dokument“.
-// Die öffentliche Ausgabe nimmt nur GAEB (neu-oeffentlich-nur-lv).
+// Die öffentliche Ausgabe nimmt nur GAEB (0129).
 const ACCEPT = [...GAEB_ENDUNGEN, ...(nurLv() ? [] : ['pdf'])]
   .flatMap((endung) => [`.${endung}`, `.${endung.toUpperCase()}`])
   .join(',');

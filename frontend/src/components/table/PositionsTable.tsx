@@ -547,7 +547,7 @@ const PLAN_COLUMNS: ReadonlyArray<Column<Row>> = [
   { key: 'herkunft', label: 'Herkunft', width: 104, sortable: false, render: () => '' },
 ];
 
-// Verknüpfungen mit PDF-Stellen zeigt die öffentliche Ausgabe nicht (neu-oeffentlich-nur-lv).
+// Verknüpfungen mit PDF-Stellen zeigt die öffentliche Ausgabe nicht (0129).
 const COLUMNS = nurLv() ? ALL_COLUMNS.filter((column) => column.key !== 'links') : ALL_COLUMNS;
 const COLUMNS_BY_KEY = new Map(COLUMNS.map((column) => [column.key, column]));
 const DEFAULT_ORDER: readonly string[] = COLUMNS.map((column) => column.key);

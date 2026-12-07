@@ -79,7 +79,7 @@ GAEB-DA-XML-Parser hinter `GaebParser`.
 - Parsen + Klassifizieren großer LVs im Web Worker.
 
 ### Frontend
-- Eine Seite (`neu-oeffentlich-nur-lv`): Viewer `frontend/doc/index.html`, Build kopiert ihn
+- Eine Seite (`0129`): Viewer `frontend/doc/index.html`, Build kopiert ihn
   in die Wurzel (`viewerInRoot` in `vite.config.ts`). Verboten: Startseite wieder einführen.
   Demo nur über `?demo=projekt` (`takeDemoFromUrl`).
 - Zwei Ausgaben: `VITE_NUR_LV=1` nur in `deploy-pages.yml` (und `oeffentlich/` der Preview).

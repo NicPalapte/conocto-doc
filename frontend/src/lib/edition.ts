@@ -1,4 +1,4 @@
-// Ausgabe der App (Entscheidung neu-oeffentlich-nur-lv): Der Release-Build für
+// Ausgabe der App (Entscheidung 0129): Der Release-Build für
 // doc.conocto.app setzt `VITE_NUR_LV=1` und zeigt nur, was auf dem LV läuft. Die
 // Arbeitsversion und die Tests ohne Schalter zeigen alles.
 //

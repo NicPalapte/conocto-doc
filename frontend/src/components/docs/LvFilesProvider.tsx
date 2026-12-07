@@ -49,7 +49,7 @@ export const DOCUMENT_ACCEPT = acceptOf(['pdf', ...GAEB_ENDUNGEN, 'json'])
   .join(',');
 
 /** Dateidialog im Logo-Menü: in der öffentlichen Ausgabe nur GAEB (Entscheidung
- * neu-oeffentlich-nur-lv). */
+ * 0129). */
 export function addAccept(): string {
   return nurLv() ? acceptOf(GAEB_ENDUNGEN).join(',') : DOCUMENT_ACCEPT;
 }

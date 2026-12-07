@@ -138,6 +138,7 @@ Designsystem `DS-`). Neue Nummern vergibt erst der Bot nach dem Merge (0113).
 | 0126 | [Prüfung der Vorschläge durch Conocto:core](0126-kern-pruefung.md)                                             | vorgeschlagen                      | 2026-12-02 |
 | 0127 | [Browser-Tests mit Playwright](0127-playwright-tests.md)                                                       | vorgeschlagen                      | 2026-12-04 |
 | 0128 | [Eigene Vorschläge des Kerns in Doc anzeigen](0128-kern-vorschlaege-anzeigen.md)                               | vorgeschlagen                      | 2026-12-04 |
+| 0129 | [Öffentliche Seite nur als LV-Viewer](0129-oeffentlich-nur-lv.md)                                              | vorgeschlagen                      | 2026-12-07 |
 
 ## Wann schreibe ich eine neue Datei?
 

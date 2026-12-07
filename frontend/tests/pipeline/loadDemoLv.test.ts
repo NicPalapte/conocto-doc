@@ -41,7 +41,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-describe('loadDemoLv · öffentliche Ausgabe (neu-oeffentlich-nur-lv)', () => {
+describe('loadDemoLv · öffentliche Ausgabe (0129)', () => {
   it('lädt nur das LV, ohne PDFs und ohne die Notizen dazu', async () => {
     vi.stubEnv('VITE_NUR_LV', '1');
     stubFetch();

@@ -1,4 +1,4 @@
-// Öffentliche Ausgabe (Entscheidung neu-oeffentlich-nur-lv): PDF-Stellen, ihre Verknüpfungen
+// Öffentliche Ausgabe (Entscheidung 0129): PDF-Stellen, ihre Verknüpfungen
 // und Urteile über Verbindungen sind nicht zu sehen, bleiben aber gespeichert. Eine Notiz an
 // einer Position schreibt die Notizen neu – dabei darf nichts davon verloren gehen.
 

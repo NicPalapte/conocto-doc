@@ -89,7 +89,7 @@ export function NoteBlock({ positionId }: { positionId: string }) {
   const dispatch = useViewerDispatch();
   const [draft, setDraft] = useState('');
   const entries = annotations.log.get(positionId) ?? [];
-  // Notizen an PDF-Stellen zeigt die öffentliche Ausgabe nicht (neu-oeffentlich-nur-lv).
+  // Notizen an PDF-Stellen zeigt die öffentliche Ausgabe nicht (0129).
   const mentions = useMemo(
     () =>
       mentionsOf(annotations, positionId).filter(

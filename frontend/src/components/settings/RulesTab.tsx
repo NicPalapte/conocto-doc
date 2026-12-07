@@ -54,7 +54,7 @@ const lockedIds: ReadonlySet<string> = new Set(
 );
 
 // Regeln für PDFs zeigt die öffentliche Ausgabe nicht; sie bleiben gespeichert
-// (neu-oeffentlich-nur-lv).
+// (0129).
 const GROUPS: readonly RuleGroup[] = [
   'hervorheben',
   'pruefhinweis',

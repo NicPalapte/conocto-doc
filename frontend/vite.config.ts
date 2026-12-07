@@ -23,7 +23,7 @@ const CORE = fileURLToPath(new URL('../packages/core', import.meta.url));
 
 /**
  * Der Viewer liegt unter `doc/` und zusätzlich in der Wurzel (Entscheidung
- * neu-oeffentlich-nur-lv), in jedem Build – Arbeitsversion, PR-Vorschau, Release. Die Seite
+ * 0129), in jedem Build – Arbeitsversion, PR-Vorschau, Release. Die Seite
  * verweist nur auf absolute Pfade (`<base>assets/…`), passt also unverändert an beide
  * Stellen. Der Dev-Server leitet die Wurzel auf `doc/` um, damit `/?demo=…` lokal geht.
  */

@@ -1,4 +1,4 @@
-// Öffentliche Ausgabe nur als LV-Viewer (Entscheidung neu-oeffentlich-nur-lv): der Schalter
+// Öffentliche Ausgabe nur als LV-Viewer (Entscheidung 0129): der Schalter
 // `VITE_NUR_LV` blendet PDF- und Kern-Einstiege aus und lässt die Arbeitsversion unberührt.
 
 import { afterEach, describe, expect, it, vi } from 'vitest';

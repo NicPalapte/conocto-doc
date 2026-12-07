@@ -164,7 +164,7 @@ legt den Viewer in die Wurzel und unter `doc/`. `conocto.app` leitet auf doc.con
 weiter (Cloudflare-Regel, [Anleitung](setup/conocto-app-weiterleitung.md)); `conocto.app/doc/`
 nimmt dabei die gespeicherten Daten mit.
 
-Zwei Ausgaben aus demselben Code (Entscheidung `neu-oeffentlich-nur-lv`): das Release baut mit
+Zwei Ausgaben aus demselben Code (Entscheidung `0129`): das Release baut mit
 `VITE_NUR_LV=1` und zeigt nur den LV-Viewer. Die Arbeitsversion und `npm run build` ohne
 Schalter zeigen alles. Den Schalter liest nur `frontend/src/lib/edition.ts`.
 

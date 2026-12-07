@@ -1,4 +1,4 @@
-# NEU – Öffentliche Seite nur als LV-Viewer
+# DOC-0129 – Öffentliche Seite nur als LV-Viewer
 
 - **Status:** vorgeschlagen
 - **Datum:** 2026-12-07

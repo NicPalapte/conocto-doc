@@ -515,7 +515,7 @@ export function PositionDetails({ node, position }: { node: LVNode; position: Po
           onRemove={(i) => dispatch({ type: 'removeHighlight', id: node.id, position: i })}
         />
 
-        {/* Messung und PDF-Stellen fehlen in der öffentlichen Ausgabe (neu-oeffentlich-nur-lv). */}
+        {/* Messung und PDF-Stellen fehlen in der öffentlichen Ausgabe (0129). */}
         {!nurLv() && (
           <>
             <PlanQuantity positionId={node.id} quantity={position.quantity} unit={position.unit} />

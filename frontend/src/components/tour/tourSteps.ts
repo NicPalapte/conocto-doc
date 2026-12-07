@@ -15,7 +15,7 @@ const ALL_CHAPTERS: readonly { id: TourChapter; title: string }[] = [
   { id: 'kalkulieren', title: 'Kalkulieren und abarbeiten' },
 ];
 
-/** Die öffentliche Ausgabe kennt keine PDFs: ohne Kapitel „Unterlagen“ (neu-oeffentlich-nur-lv). */
+/** Die öffentliche Ausgabe kennt keine PDFs: ohne Kapitel „Unterlagen“ (0129). */
 export const TOUR_CHAPTERS = nurLv()
   ? ALL_CHAPTERS.filter((chapter) => chapter.id !== 'unterlagen')
   : ALL_CHAPTERS;
