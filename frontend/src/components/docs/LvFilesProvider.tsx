@@ -32,6 +32,7 @@ import {
 import { UNEXPECTED_FAILURE } from '../../lib/pipeline/messages';
 import { indexNodes } from '../../lib/tree/buildTree';
 import { countEvent } from '../../lib/usage/count';
+import { nurLv } from '../../lib/edition';
 import { useViewer, useViewerDispatch, type ViewerState } from '../../state/viewer';
 import { useDocuments } from './DocumentsProvider';
 
@@ -39,20 +40,35 @@ import { useDocuments } from './DocumentsProvider';
 export const MANY_FILES = 8;
 export const MANY_POSITIONS = 10_000;
 
+const acceptOf = (endungen: readonly string[]): string[] =>
+  endungen.flatMap((endung) => [`.${endung}`, `.${endung.toUpperCase()}`]);
+
 /** Dateidialog „Dokument hinzufügen…": PDF, GAEB und Kern-Prüfung, beide Schreibweisen. */
-export const DOCUMENT_ACCEPT = ['pdf', ...GAEB_ENDUNGEN, 'json']
-  .flatMap((endung) => [`.${endung}`, `.${endung.toUpperCase()}`])
+export const DOCUMENT_ACCEPT = acceptOf(['pdf', ...GAEB_ENDUNGEN, 'json'])
   .concat('application/pdf')
   .join(',');
+
+/** Dateidialog im Logo-Menü: in der öffentlichen Ausgabe nur GAEB (Entscheidung
+ * neu-oeffentlich-nur-lv). */
+export function addAccept(): string {
+  return nurLv() ? acceptOf(GAEB_ENDUNGEN).join(',') : DOCUMENT_ACCEPT;
+}
 
 /** Prüfung aus Conocto:core (`bauonto export-doc`), erkannt an der Endung. */
 export function isKernFile(file: File): boolean {
   return fileExtension(file.name) === 'json';
 }
 
-/** PDF, GAEB (x81–x86, xml) oder Kern-Prüfung, erkannt an Typ bzw. Endung. */
+const isGaebFile = (file: File): boolean =>
+  !isPdfFile(file) && isGaebExtension(fileExtension(file.name));
+
+/**
+ * PDF, GAEB (x81–x86, xml) oder Kern-Prüfung, erkannt an Typ bzw. Endung. Die öffentliche
+ * Ausgabe nimmt nur GAEB an.
+ */
 export function isDocumentFile(file: File): boolean {
-  return isPdfFile(file) || isGaebExtension(fileExtension(file.name)) || isKernFile(file);
+  if (nurLv()) return isGaebFile(file);
+  return isPdfFile(file) || isGaebFile(file) || isKernFile(file);
 }
 
 export interface LvFilesValue {
@@ -171,16 +187,18 @@ export function LvFilesProvider({ children }: { children: ReactNode }) {
 
   const addFiles = useCallback(
     async (files: readonly File[]): Promise<void> => {
-      const pdfs = files.filter(isPdfFile);
-      const gaeb = files.filter(
-        (file) => !isPdfFile(file) && isGaebExtension(fileExtension(file.name)),
-      );
-      const kern = files.filter((file) => !isPdfFile(file) && isKernFile(file));
+      const nurGaeb = nurLv();
+      const pdfs = nurGaeb ? [] : files.filter(isPdfFile);
+      const gaeb = files.filter(isGaebFile);
+      const kern = nurGaeb ? [] : files.filter((file) => !isPdfFile(file) && isKernFile(file));
       const other = files.filter((file) => !isDocumentFile(file));
       if (other.length > 0) {
         notice(
           `Nicht gelesen: ${other.map((file) => file.name).join(', ')}. ` +
-            'Erwartet werden PDF, GAEB (.x81 bis .x86, .xml) oder eine Prüfung aus Conocto:core.',
+            (nurGaeb
+              ? 'Erwartet wird eine GAEB-Datei (.x81 bis .x86, .xml).'
+              : 'Erwartet werden PDF, GAEB (.x81 bis .x86, .xml) oder eine Prüfung aus ' +
+                'Conocto:core.'),
         );
       }
       if (pdfs.length > 0) void openFiles(pdfs);

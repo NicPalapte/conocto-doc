@@ -1,7 +1,8 @@
 /// <reference types="vitest/config" />
-import { readFileSync } from 'node:fs';
+import { copyFileSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { thirdPartyLicenses } from './build/thirdPartyLicenses.ts';
 
@@ -20,18 +21,38 @@ const REFERENCE = fileURLToPath(new URL('../docs/domain/reference', import.meta.
 // App liest ihn als Quelltext — kein eigener Build, kein eigenes `npm ci`.
 const CORE = fileURLToPath(new URL('../packages/core', import.meta.url));
 
+/**
+ * Der Viewer liegt unter `doc/` und zusätzlich in der Wurzel (Entscheidung
+ * neu-oeffentlich-nur-lv): eine Startseite gibt es nicht mehr. Gilt für jeden Build –
+ * Arbeitsversion, PR-Vorschau, Release. Die Seite verweist nur auf absolute Pfade
+ * (`<base>assets/…`), passt also unverändert an beide Stellen.
+ */
+function viewerInRoot(): Plugin {
+  return {
+    name: 'conocto-viewer-in-root',
+    apply: 'build',
+    writeBundle(options) {
+      const dir = options.dir;
+      if (dir === undefined) return;
+      copyFileSync(join(dir, 'doc', 'index.html'), join(dir, 'index.html'));
+    },
+  };
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   resolve: { alias: { '@reference': REFERENCE, '@core': `${CORE}/src/index.ts` } },
-  plugins: [react(), thirdPartyLicenses(fileURLToPath(new URL('.', import.meta.url)))],
-  // Zwei Seiten (Entscheidung 0092): Startseite in der Wurzel (index.html, ohne React),
-  // der Viewer unter doc/ (doc/index.html). Beide teilen sich den Ordner assets/.
+  plugins: [
+    react(),
+    thirdPartyLicenses(fileURLToPath(new URL('.', import.meta.url))),
+    viewerInRoot(),
+  ],
+  // Der Viewer unter doc/ (doc/index.html), in der Wurzel als Kopie (viewerInRoot).
   // uebernahme.html nimmt beim Umzug auf doc.conocto.app die Daten der alten Adresse an
   // (Entscheidung 0121).
   build: {
     rolldownOptions: {
       input: {
-        start: fileURLToPath(new URL('./index.html', import.meta.url)),
         doc: fileURLToPath(new URL('./doc/index.html', import.meta.url)),
         uebernahme: fileURLToPath(new URL('./uebernahme.html', import.meta.url)),
       },

@@ -79,9 +79,14 @@ GAEB-DA-XML-Parser hinter `GaebParser`.
 - Parsen + Klassifizieren großer LVs im Web Worker.
 
 ### Frontend
-- Zwei Seiten (0092): Startseite `frontend/index.html` + `frontend/src/landing/` (ohne React,
-  kein App-Import außer `@conocto/design/fonts`); Viewer `frontend/doc/index.html`. Demo nur
-  über `?demo=projekt` (`takeDemoFromUrl`).
+- Eine Seite (`neu-oeffentlich-nur-lv`): Viewer `frontend/doc/index.html`, Build kopiert ihn
+  in die Wurzel (`viewerInRoot` in `vite.config.ts`). Verboten: Startseite wieder einführen.
+  Demo nur über `?demo=projekt` (`takeDemoFromUrl`).
+- Zwei Ausgaben: `VITE_NUR_LV=1` nur in `deploy-pages.yml` (und `oeffentlich/` der Preview).
+  Schalter nur über `nurLv()`/`paneHidden()` in `frontend/src/lib/edition.ts` lesen.
+  Öffentlich fehlen PDF, Bereich „Dokument“, Kern-Prüfung, Plan-Messung, PDF-Regeln und
+  -Tourkapitel; Funktion ausblenden, nie löschen; Gespeichertes nie verwerfen. Neuer Einstieg in
+  eine PDF-/Kern-Funktion ⇒ dort `nurLv()` abfragen.
 - Daten nur aus der lokalen Pipeline; keine Fixture-Daten im UI.
 - `matchPos` ist die einzige Filter-/Suchlogik; `searchKeyOf` (Kern) die einzige Suchregel.
 - Graph, Tabelle und Baum nutzen denselben `LVNode`-Baum.
@@ -227,9 +232,10 @@ Jede Zeile: Funktion – bindende Regel – Entscheidung. Details in der Entsche
 - `ci.yml` – Lint, Format, Typecheck, Test, Build je PR.
 - Kein Review-Agent in der CI. Review je PR nur über `/code-review --comment` aus der
   Claude-Sitzung; Funde stehen als Kommentar im PR (`0124`).
-- `pr-preview.yml` – Preview unter `pr-preview/pr-<nr>/`, nur auf Kommentar `/preview`.
-- `deploy-pages.yml` – Tag `v*` ⇒ `gh-pages` = conocto.app (Beta); `main` ⇒ Cloudflare Pages
-  (Arbeitsversion, 0112).
+- `pr-preview.yml` – Preview unter `pr-preview/pr-<nr>/` und `…/oeffentlich/`, nur auf
+  Kommentar `/preview`.
+- `deploy-pages.yml` – Tag `v*` ⇒ `gh-pages` = doc.conocto.app (Beta, `VITE_NUR_LV=1`); `main` ⇒
+  Cloudflare Pages (Arbeitsversion ohne Schalter, 0112).
 - `entscheidungen.yml` – nach Merge: Nummer, Tabellenzeile, Version, Changelog in einem Commit
   (Secret `BOT_SCHLUESSEL`, `docs/setup/bot-schluessel.md`). Tag `v*` erst nach diesem Commit.
 - `gh-pages` nur durch Workflows. Verboten: von Hand committen.

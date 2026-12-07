@@ -3,7 +3,7 @@
 **Ein Leistungsverzeichnis auf einen Blick verstehen.** Conocto öffnet deine GAEB-Datei im
 Browser, zeigt jede Position als Punkt in einem Graphen und hebt hervor, worauf es ankommt.
 
-**[→ Conocto im Browser öffnen](https://conocto.app/)** · kostenlose Beta
+**[→ Conocto im Browser öffnen](https://doc.conocto.app/)** · kostenlose Beta
 
 Kein Server · kein Upload · kein Konto
 
@@ -25,41 +25,27 @@ ist genau dafür gebaut. Angebote mit Preisen (X84, X86) gehen auch.
 - **Filtern und suchen** — nach Abschnitt, Einheit, Menge, Prüfhinweis, Freitext.
 - **Positionen vergleichen** — bis zu vier nebeneinander, ähnliche Positionen werden
   vorgeschlagen.
-- **Begleit-PDF daneben** — Baubeschreibung, Vorbemerkungen oder Gutachten als PDF neben dem
-  LV lesen, Stellen anstreichen und von Hand mit Positionen verknüpfen. Auch auf einem
-  zweiten Bildschirm.
+- **Mehrere LVs nebeneinander** — weitere GAEB-Dateien dazuladen, jede mit eigener Kennung
+  (LV1, LV2 …) und als Filter.
 - **Eigene Notizen** — Positionen markieren und kommentieren, als Datei sichern und in eine
   neue Fassung des LV übernehmen.
 - **Teilen und weitergeben** — Link auf eine einzelne Position, Export als CSV oder
   Markdown, Druck.
 
-Ohne eigene Datei ausprobieren: Auf der Startseite liegen zwei **Demo-LVs** (ohne und mit
-Preisen).
+Ohne eigene Datei ausprobieren: Beim Öffnen liegt ein **Demo-LV** mit Preisen bereit.
 
 ## Deine Daten bleiben bei dir
 
 - Die Datei wird **nur in deinem Browser** gelesen. Sie wird nirgendwohin hochgeladen.
 - Kein Konto, kein Login.
 - Nur die zuletzt geöffnete Datei und deine Notizen bleiben in diesem Browser gespeichert —
-  mit einem Klick auf der Startseite gelöscht.
-- Ein Begleit-PDF wird nicht gespeichert, nur deine Anstreichungen und Verknüpfungen.
-
-## Vision: Alle Projektinformationen verknüpft im Browser
-
-| Stufe            | Was                                                  |
-| ---------------- | ---------------------------------------------------- |
-| **Heute**        | LV lesen und verstehen                               |
-| **Als Nächstes** | Positionen teilen und vergleichen                    |
-| **Später**       | Terminplan, BIM-Modell und Nachweise an der Position |
-
-Die Position ist der Anker: Alles, was zu einer Leistung gehört, soll an ihr hängen —
-weiterhin ohne Server und ohne Upload.
+  mit einem Klick beim Öffnen gelöscht.
 
 ## Beta und Feedback
 
 Conocto ist in der **öffentlichen Beta**. Was sich geändert hat, steht im
 [Changelog](CHANGELOG.md). Fehler oder Ideen gern als
-[Issue](https://github.com/NicPalapte/bubbleLV/issues).
+[Issue](https://github.com/NicPalapte/conocto-doc/issues).
 
 Conocto kalkuliert nicht und ersetzt keine AVA-Software. Es hilft beim Lesen.
 

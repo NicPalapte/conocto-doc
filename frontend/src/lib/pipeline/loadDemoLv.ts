@@ -22,6 +22,7 @@ import vorbemerkungenUrl from '../../assets/demo/projekt/vorbemerkungen.pdf?no-i
 import grundrissUrl from '../../assets/demo/projekt/grundriss-eg.pdf?no-inline';
 import { EMPTY_ANNOTATIONS, type Annotations } from '../annotations';
 import { matchNotes, mergeNotes, parseNotesFile } from '../notesFile';
+import { nurLv } from '../edition';
 import { indexNodes } from '../tree/buildTree';
 import { loadLvFromBytes, LVLoadError, type LoadOptions } from './loadLv';
 import type { LoadedLV } from './runPipeline';
@@ -49,9 +50,10 @@ export interface DemoProjekt {
 export const DEMO_PROJEKT: DemoProjekt = {
   label: 'Demo-Projekt öffnen',
   title: 'Conocto Demo-LV 3.3 · Angebot mit Preisen',
-  hint:
-    'Angebot (x84) mit Preisen, dazu drei PDFs mit Verknüpfungen und Vorschlägen und ein ' +
-    'Grundriss mit Messung.',
+  hint: nurLv()
+    ? 'Angebot (x84) mit Preisen, erfunden, zum Ausprobieren.'
+    : 'Angebot (x84) mit Preisen, dazu drei PDFs mit Verknüpfungen und Vorschlägen und ein ' +
+      'Grundriss mit Messung.',
   fileName: 'conocto-demo-angebot.x84',
   url: lvUrl,
   notesUrl,
@@ -100,7 +102,7 @@ async function extrasOf(
 
 /**
  * Lädt das Demo-Projekt: das LV über denselben Weg wie eine gewählte Datei, dazu Notizen
- * und PDFs.
+ * und PDFs (öffentliche Ausgabe: nur das LV).
  *
  * @throws {LVLoadError} mit verständlicher Meldung für die UI, wenn das LV fehlt.
  */
@@ -119,6 +121,8 @@ export async function loadDemoLv(
     );
   }
   const lv = await loadLvFromBytes(bytes, demo.fileName, options);
+  // Öffentliche Ausgabe: nur das LV. Die Notizen der Demo hängen an PDF-Stellen und Messungen.
+  if (nurLv()) return { lv, bytes, annotations: EMPTY_ANNOTATIONS, docs: [] };
   try {
     return { lv, bytes, ...(await extrasOf(demo, lv)) };
   } catch {

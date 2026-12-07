@@ -13,8 +13,10 @@
 import type { ColumnConfig } from '../lib/table/columns';
 import { SECTION_AXIS, type GraphLayoutId } from '../lib/graph/layoutMap';
 import type { SizeModeId } from '../lib/graph/sizes';
+import { paneHidden } from '../lib/edition';
 import {
   INITIAL_ARRANGEMENT,
+  PANES,
   bringToFront,
   edgePane,
   frontOf,
@@ -182,8 +184,18 @@ export function switchGraphTable(
   return bringToFront(swapPanes(workspace, target, other), target);
 }
 
+/** Eine gemerkte Anordnung öffnet keinen Bereich, den diese Ausgabe nicht zeigt. */
+function withoutHiddenPanes(workspace: WorkspaceState): WorkspaceState {
+  const hidden = PANES.filter((pane) => paneHidden(pane) && !workspace.closed[pane]);
+  if (hidden.length === 0) return workspace;
+  const closed: Record<PaneId, boolean> = { ...workspace.closed };
+  for (const pane of hidden) closed[pane] = true;
+  return { ...workspace, closed };
+}
+
 /** Öffnet einen Bereich im Splitscreen und legt ihn in seinem Stapel nach vorn. */
 function showPane(workspace: WorkspaceState, pane: PaneId): WorkspaceState {
+  if (paneHidden(pane)) return workspace;
   const front = bringToFront(workspace, pane);
   return front.closed[pane] ? { ...front, closed: { ...front.closed, [pane]: false } } : front;
 }
@@ -514,6 +526,7 @@ export function viewReducer(state: ViewState, action: ViewAction): ViewState {
       return workspace === state.workspace ? state : { ...state, workspace };
     }
     case 'showPane':
+      if (paneHidden(action.pane)) return state;
       return {
         ...state,
         workspace: showPane(state.workspace, action.pane),
@@ -527,7 +540,7 @@ export function viewReducer(state: ViewState, action: ViewAction): ViewState {
       };
     case 'workspaceRestore':
       return state.workspace === INITIAL_WORKSPACE
-        ? { ...state, workspace: action.workspace }
+        ? { ...state, workspace: withoutHiddenPanes(action.workspace) }
         : state;
     default:
       return state;

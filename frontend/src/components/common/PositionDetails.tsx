@@ -44,6 +44,7 @@ import { PositionLinks } from './PositionLinks';
 import { useRules } from '../../state/rules';
 import { useViewer, useViewerDispatch } from '../../state/viewer';
 import type { Highlight, Paint } from '../../lib/annotations';
+import { nurLv } from '../../lib/edition';
 
 const NO_MARKS: readonly Highlight[] = [];
 const NO_TERMS: readonly string[] = [];
@@ -514,9 +515,13 @@ export function PositionDetails({ node, position }: { node: LVNode; position: Po
           onRemove={(i) => dispatch({ type: 'removeHighlight', id: node.id, position: i })}
         />
 
-        <PlanQuantity positionId={node.id} quantity={position.quantity} unit={position.unit} />
-
-        <DocLinks positionId={node.id} />
+        {/* Messung und PDF-Stellen fehlen in der öffentlichen Ausgabe (neu-oeffentlich-nur-lv). */}
+        {!nurLv() && (
+          <>
+            <PlanQuantity positionId={node.id} quantity={position.quantity} unit={position.unit} />
+            <DocLinks positionId={node.id} />
+          </>
+        )}
 
         <PositionLinks positionId={node.id} />
 

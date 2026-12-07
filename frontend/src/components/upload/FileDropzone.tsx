@@ -34,6 +34,7 @@ import {
   type LvSource,
 } from '../../lib/pipeline/loadLv';
 import { isPdfFile } from '../../lib/docs/pdf';
+import { nurLv } from '../../lib/edition';
 import { saveProject } from '../../lib/persist/project';
 import { MANY_FILES, MANY_POSITIONS } from '../docs/LvFilesProvider';
 import { indexNodes } from '../../lib/tree/buildTree';
@@ -58,7 +59,8 @@ interface Geladen {
 
 // Der Dateidialog unterscheidet Groß- und Kleinschreibung der Endung je nach System.
 // PDFs dürfen mit (Entscheidung 0110): sie öffnen neben dem LV im Bereich „Dokument“.
-const ACCEPT = [...GAEB_ENDUNGEN, 'pdf']
+// Die öffentliche Ausgabe nimmt nur GAEB (neu-oeffentlich-nur-lv).
+const ACCEPT = [...GAEB_ENDUNGEN, ...(nurLv() ? [] : ['pdf'])]
   .flatMap((endung) => [`.${endung}`, `.${endung.toUpperCase()}`])
   .join(',');
 const MAX_MB = MAX_FILE_BYTES / (1024 * 1024);
@@ -153,13 +155,16 @@ export function FileDropzone() {
     async (files: readonly File[]): Promise<void> => {
       // Gemischt ablegen (Entscheidung 0110): GAEB-Dateien werden LVs, PDFs öffnen danach
       // im Bereich „Dokument“. Die Art erkennt die App an der Endung.
-      const pdfs = files.filter(isPdfFile);
+      const alle = files.filter(isPdfFile);
+      const pdfs = nurLv() ? [] : alle;
       const gaeb = files.filter((file) => !isPdfFile(file));
       if (gaeb.length === 0) {
-        if (pdfs.length > 0) {
+        if (alle.length > 0) {
           dispatch({
             type: 'error',
-            message: 'Bitte mindestens eine GAEB-Datei mit auswählen. PDFs kommen zum LV dazu.',
+            message: nurLv()
+              ? 'Bitte eine GAEB-Datei auswählen (.x81 bis .x86, .xml).'
+              : 'Bitte mindestens eine GAEB-Datei mit auswählen. PDFs kommen zum LV dazu.',
           });
         }
         return;
@@ -359,7 +364,7 @@ export function FileDropzone() {
                 {loading ? 'Wird gelesen…' : 'Datei auswählen'}
               </button>
               <span className="start-meta">
-                x81 – x86 · xml · auch mehrere, gern mit PDF · bis {MAX_MB} MB
+                {`x81 – x86 · xml · auch mehrere${nurLv() ? '' : ', gern mit PDF'} · bis ${MAX_MB} MB`}
               </span>
               <input
                 ref={inputRef}
@@ -502,7 +507,7 @@ function notizText(meta: LastLvInfo): string {
     teile.push(`✎ ${meta.comments} ${meta.comments === 1 ? 'Kommentar' : 'Kommentare'}`);
   }
   if (meta.painted > 0) teile.push(`▍ ${meta.painted} mit Textmarkierung`);
-  if (meta.docMarks > 0) teile.push(`▤ ${meta.docMarks} im Dokument`);
+  if (meta.docMarks > 0 && !nurLv()) teile.push(`▤ ${meta.docMarks} im Dokument`);
   return teile.join(' · ');
 }
 
@@ -647,7 +652,7 @@ function LetzteDatei({
             </span>
           )}
           {meta.painted > 0 && <span>▍ {meta.painted} mit Textmarkierung</span>}
-          {meta.docMarks > 0 && <span>▤ {meta.docMarks} im Dokument</span>}
+          {meta.docMarks > 0 && !nurLv() && <span>▤ {meta.docMarks} im Dokument</span>}
           <span>{formatWhen(meta.savedAt)}</span>
         </span>
       </span>

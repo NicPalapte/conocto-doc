@@ -17,7 +17,7 @@ import { AboutMenu } from './AboutMenu';
 import { useMitnehmen } from '../common/useMitnehmen';
 import { WorkspaceBar } from '../shell/WorkspaceBar';
 import { SearchPill } from './SearchPill';
-import { DOCUMENT_ACCEPT, useOptionalLvFiles } from '../docs/LvFilesProvider';
+import { addAccept, useOptionalLvFiles } from '../docs/LvFilesProvider';
 import { NotesFileError, notesCount, readNotesFile, type NotesFile } from '../../lib/notesFile';
 import { useRules } from '../../state/rules';
 import { useSurvey } from '../../state/survey';
@@ -153,7 +153,7 @@ export function TopBar({
         <input
           ref={pdfDateiRef}
           type="file"
-          accept={DOCUMENT_ACCEPT}
+          accept={addAccept()}
           multiple
           className="hidden"
           aria-label="Dokument auswählen"

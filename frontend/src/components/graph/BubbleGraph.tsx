@@ -64,6 +64,7 @@ import { positionRadii } from '../../lib/graph/sizes';
 import { NEUTRAL_COLOR } from '../../lib/colors';
 import { formatCount } from '../../lib/format';
 import { measure } from '../../lib/perf';
+import { nurLv } from '../../lib/edition';
 import { useViewer, useViewerDispatch } from '../../state/viewer';
 import type { LVNode } from '../../types/lvNode';
 
@@ -353,7 +354,7 @@ export function BubbleGraph({ root }: { root: LVNode }) {
     (on: boolean): number => (inSpot === null || on ? 1 : spotlightHide ? 0 : SPOT_FADE),
     [inSpot, spotlightHide],
   );
-  const docsOn = showDocs && docGraph.cards.length > 0;
+  const docsOn = !nurLv() && showDocs && docGraph.cards.length > 0;
   /** Verknüpfte Positionen je Gruppe — die Zahl am Kreis, solange keine Linien laufen. */
   const docsInGroup = useMemo(() => {
     const out = new Int32Array(map.groups.length);

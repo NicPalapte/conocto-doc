@@ -9,6 +9,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useLvFiles } from './LvFilesProvider';
+import { nurLv } from '../../lib/edition';
 
 type Over = 'files' | null;
 
@@ -68,8 +69,12 @@ export function PdfDrop() {
       className="pointer-events-none fixed inset-0 z-[60] grid place-items-center border-2 border-dashed border-accent bg-[color-mix(in_srgb,var(--accent)_8%,transparent)]"
     >
       <div className="flex flex-col items-center gap-[4px] rounded-[var(--r-md)] bg-surface px-[22px] py-[16px] text-center shadow-[var(--shadow-sm)]">
-        <b className="font-display text-[16px] font-semibold text-ink">Dokumente loslassen</b>
-        <span className="text-[12.5px] text-mute">PDF oder GAEB, auch gemischt</span>
+        <b className="font-display text-[16px] font-semibold text-ink">
+          {nurLv() ? 'LV loslassen' : 'Dokumente loslassen'}
+        </b>
+        <span className="text-[12.5px] text-mute">
+          {nurLv() ? 'GAEB-Datei, auch mehrere' : 'PDF oder GAEB, auch gemischt'}
+        </span>
       </div>
     </div>
   );

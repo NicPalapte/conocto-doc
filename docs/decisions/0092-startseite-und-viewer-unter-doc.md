@@ -1,6 +1,6 @@
 # 0092 – Startseite auf conocto.app, Viewer unter conocto.app/doc/
 
-- **Status:** akzeptiert
+- **Status:** ersetzt durch neu-oeffentlich-nur-lv
 - **Datum:** 2026-11-02
 - **Betrifft:** `frontend/index.html`, `frontend/src/landing/`, `frontend/doc/index.html`,
   `frontend/vite.config.ts`, `frontend/src/lib/pipeline/loadDemoLv.ts`

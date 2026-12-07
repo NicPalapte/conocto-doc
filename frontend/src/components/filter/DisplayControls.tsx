@@ -7,6 +7,7 @@ import type { ReactNode } from 'react';
 import { SegmentedControl } from '@conocto/design';
 import { ChipGroup, ValueChip } from '@conocto/design';
 import { FACETS_BY_ID } from '../../lib/facets';
+import { nurLv } from '../../lib/edition';
 import {
   AXIS_IDS,
   DOC_AXIS,
@@ -68,7 +69,7 @@ export function DisplayControls() {
   // Nur Merkmale, die in dieser Datei mindestens einen Wert haben; Abschnitt
   // und Mengenstufe stehen immer da, sie kommen aus der Datei selbst. Dokument und
   // Dokumentart erst, wenn eine Stelle in einem PDF verknüpft ist.
-  const linked = annotations.documents.marks.some((mark) => mark.links.length > 0);
+  const linked = !nurLv() && annotations.documents.marks.some((mark) => mark.links.length > 0);
   const axes = AXIS_IDS.filter(
     (id) =>
       id === SECTION_AXIS ||

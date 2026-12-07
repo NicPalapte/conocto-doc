@@ -8,6 +8,7 @@ import { useDismiss } from '../common/useDismiss';
 import { Popover, PopoverRow } from '../ui/Popover';
 import { INITIAL_ARRANGEMENT, PANES, PANE_LABEL as LABEL } from '../../lib/workspace/split';
 import { useViewer, useViewerDispatch } from '../../state/viewer';
+import { paneHidden } from '../../lib/edition';
 
 const BUTTON =
   'inline-flex h-[32px] shrink-0 cursor-pointer items-center gap-[6px] rounded-[var(--r-sm)] border-none bg-transparent px-[10px] font-mono text-[12px] text-dim hover:bg-sunken hover:text-ink aria-expanded:bg-sunken aria-expanded:text-ink';
@@ -51,7 +52,7 @@ export function WorkspaceBar() {
         Ansicht <span className="text-[11px] text-mute">▾</span>
       </button>
       <Popover ref={popoverRef} open={open} width={232} align="right" anchorRef={anchorRef}>
-        {PANES.map((pane) => {
+        {PANES.filter((pane) => !paneHidden(pane)).map((pane) => {
           const away = isPopPane(pane) && hosts[pane] !== null;
           return away ? (
             <PopoverRow

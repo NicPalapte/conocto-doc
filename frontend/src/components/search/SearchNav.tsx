@@ -20,6 +20,7 @@ import { useOptionalDocuments } from '../docs/DocumentsProvider';
 import { useOptionalWorkspace } from '../shell/WorkspaceProvider';
 import { useHostWindow } from '../common/hostWindow';
 import { searchSnippet } from '../../lib/searchSnippet';
+import { nurLv } from '../../lib/edition';
 import { useViewer, useViewerDispatch } from '../../state/viewer';
 
 /** Bereich, in dem zuletzt gearbeitet wurde. */
@@ -194,7 +195,7 @@ export function SearchNavProvider({ children }: { children: ReactNode }) {
 
   const sources = useMemo<SearchSource[]>(() => {
     const lv: SearchSource = { id: LV_SOURCE, label: 'LV', count: lvSlots.length, index: lvIndex };
-    if (documents === null) return [lv];
+    if (documents === null || nurLv()) return [lv];
     return [
       lv,
       ...documents.docs.map((doc) => {
