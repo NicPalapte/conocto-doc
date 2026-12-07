@@ -2,7 +2,10 @@ name: PR-Preview
 
 # Was macht dieser Workflow?
 # Ein Pull Request bekommt auf Zuruf eine eigene, klickbare Version der App unter
-#   https://doc.conocto.app/pr-preview/pr-<nummer>/
+#   https://doc.conocto.app/pr-preview/pr-<nummer>/             (Arbeitsversion, alles)
+#   https://doc.conocto.app/pr-preview/pr-<nummer>/oeffentlich/ (wie doc.conocto.app, nur LV)
+# Die zweite ist mit `VITE_NUR_LV=1` gebaut wie das Release (Entscheidung
+# „Öffentliche Seite nur als LV-Viewer“), damit sich beide Ausgaben vor dem Merge prüfen lassen.
 # Der Link wird automatisch als Kommentar in den PR geschrieben.
 #
 # Aufgeräumt wird hier NICHT. Die Preview eines geschlossenen PRs entfernt der
@@ -94,6 +97,15 @@ jobs:
         run: |
           npm run build -- --base=/pr-preview/pr-${{ env.PR }}/
 
+      # Öffentliche Ausgabe daneben, im Unterordner. Nach der Arbeitsversion bauen: ein Build
+      # leert seinen eigenen Zielordner, hier nur dist/oeffentlich.
+      - name: Öffentliche Ausgabe bauen
+        working-directory: frontend
+        env:
+          VITE_NUR_LV: '1'
+        run: |
+          npx vite build --base=/pr-preview/pr-${{ env.PR }}/oeffentlich/ --outDir dist/oeffentlich
+
       # action: deploy statt des Standards "auto" – der Workflow soll unter keinen
       # Umständen aufräumen. pr-number und Commit-Text explizit, weil das
       # Kommentar-Ereignis keine PR-Nummer an der Stelle trägt, wo die Action sucht.
@@ -121,8 +133,8 @@ jobs:
           set -euo pipefail
           marke='<!-- pr-preview-link -->'
           stand=$(date -u '+%Y-%m-%d %H:%M')
-          text=$(printf '%s\n🚀 **Preview:** %s\n\nStand %s UTC. Ist erst nach dem GitHub-Pages-Deployment erreichbar (1–2 Minuten).' \
-            "$marke" "$URL" "$stand")
+          text=$(printf '%s\n🚀 **Preview:** %s\n🔒 **Öffentliche Ausgabe (nur LV):** %soeffentlich/\n\nStand %s UTC. Ist erst nach dem GitHub-Pages-Deployment erreichbar (1–2 Minuten).' \
+            "$marke" "$URL" "$URL" "$stand")
           alt=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
             --jq "[.[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marke\")))][0].id // empty")
           # --paginate liefert je Seite eine Zeile; die erste genügt.

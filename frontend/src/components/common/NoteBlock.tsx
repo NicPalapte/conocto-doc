@@ -21,6 +21,7 @@ import {
   type Mention,
 } from '../../lib/annotations';
 import { isWholeDoc } from '../../lib/docs/docNotes';
+import { nurLv } from '../../lib/edition';
 import { useViewer, useViewerDispatch } from '../../state/viewer';
 
 const TEXT = 'm-0 whitespace-pre-wrap break-words font-mono text-[13px] leading-[1.5] text-ink';
@@ -88,7 +89,14 @@ export function NoteBlock({ positionId }: { positionId: string }) {
   const dispatch = useViewerDispatch();
   const [draft, setDraft] = useState('');
   const entries = annotations.log.get(positionId) ?? [];
-  const mentions = useMemo(() => mentionsOf(annotations, positionId), [annotations, positionId]);
+  // Notizen an PDF-Stellen zeigt die öffentliche Ausgabe nicht (neu-oeffentlich-nur-lv).
+  const mentions = useMemo(
+    () =>
+      mentionsOf(annotations, positionId).filter(
+        (mention) => !nurLv() || mention.source.kind !== 'doc',
+      ),
+    [annotations, positionId],
+  );
   // Eigene Einträge und Erwähnungen in einer Liste nach Zeit.
   const rows = useMemo(() => {
     const own = entries.map((entry, i) => ({ at: entry.at, own: { entry, i } as const }));

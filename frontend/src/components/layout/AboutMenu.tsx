@@ -25,6 +25,7 @@ import { useDismiss } from '../common/useDismiss';
 import { useTheme } from '../common/useTheme';
 import type { Mitnehmen } from '../common/useMitnehmen';
 import { APP_VERSION, BUILD_ID, buildDate } from '../../lib/version';
+import { nurLv } from '../../lib/edition';
 import type { Theme } from '../../lib/theme';
 
 // Liegt neben der App, erzeugt beim Build (frontend/build/thirdPartyLicenses.ts).
@@ -232,9 +233,13 @@ export function AboutMenu({
               setOpen(false);
               onDokumentHinzufuegen();
             }}
-            title="PDF oder weiteres LV, auch per Ziehen auf die App"
+            title={
+              nurLv()
+                ? 'Weiteres LV (GAEB), auch per Ziehen auf die App'
+                : 'PDF oder weiteres LV, auch per Ziehen auf die App'
+            }
           >
-            Dokument hinzufügen…
+            {nurLv() ? 'LV hinzufügen…' : 'Dokument hinzufügen…'}
           </PopoverRow>
         )}
         {mitnehmen !== undefined && (

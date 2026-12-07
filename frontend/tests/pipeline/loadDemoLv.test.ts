@@ -38,6 +38,21 @@ function stubFetch(ok: (url: string) => boolean = () => true): void {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+
+describe('loadDemoLv · öffentliche Ausgabe (neu-oeffentlich-nur-lv)', () => {
+  it('lädt nur das LV, ohne PDFs und ohne die Notizen dazu', async () => {
+    vi.stubEnv('VITE_NUR_LV', '1');
+    stubFetch();
+
+    const { lv, docs, annotations } = await loadDemoLv();
+
+    expect(lv.tree.positionCount).toBeGreaterThan(70);
+    expect(docs).toEqual([]);
+    expect(annotations.documents.marks).toEqual([]);
+    expect(vi.mocked(fetch)).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('loadDemoLv · Demo-Projekt', () => {

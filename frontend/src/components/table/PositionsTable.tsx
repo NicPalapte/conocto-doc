@@ -68,6 +68,7 @@ import {
   type Progress,
 } from '../../lib/annotations';
 import { EMPTY_PLAN_NOTES, positionsWithVa, vaOf } from '../../lib/docs/planNotes';
+import { nurLv } from '../../lib/edition';
 import { useViewer, useViewerDispatch } from '../../state/viewer';
 import type { LVNode, PositionSummary } from '../../types/lvNode';
 import { searchKeyOf, type PositionType } from '@core';
@@ -160,7 +161,7 @@ function ShortTextCell({ position, query }: { position: PositionSummary; query: 
  * Alle Spalten mit Pixelbreite. Die Anzeigereihenfolge steht in
  * `DEFAULT_ORDER`: Kennung und Mengengerüst zuerst, dann die Klassifizierung.
  */
-const COLUMNS: ReadonlyArray<Column<Row>> = [
+const ALL_COLUMNS: ReadonlyArray<Column<Row>> = [
   { key: 'oz', label: 'OZ', width: 110, render: (r) => <OzCell position={r.position} /> },
   {
     key: 'shortText',
@@ -546,6 +547,8 @@ const PLAN_COLUMNS: ReadonlyArray<Column<Row>> = [
   { key: 'herkunft', label: 'Herkunft', width: 104, sortable: false, render: () => '' },
 ];
 
+// Verknüpfungen mit PDF-Stellen zeigt die öffentliche Ausgabe nicht (neu-oeffentlich-nur-lv).
+const COLUMNS = nurLv() ? ALL_COLUMNS.filter((column) => column.key !== 'links') : ALL_COLUMNS;
 const COLUMNS_BY_KEY = new Map(COLUMNS.map((column) => [column.key, column]));
 const DEFAULT_ORDER: readonly string[] = COLUMNS.map((column) => column.key);
 const DEFAULT_WIDTHS: Readonly<Record<string, number>> = Object.fromEntries(
@@ -979,7 +982,7 @@ export function PositionsTable({ root }: { root: LVNode }) {
         annotationRender(key, cells) ?? searchRender(key, active.query) ?? column.render;
       return [{ ...column, render, width: columnConfig.widths[key] }];
     });
-    if (positionsWithVa(annotations.plans ?? EMPTY_PLAN_NOTES).size === 0) return shown;
+    if (nurLv() || positionsWithVa(annotations.plans ?? EMPTY_PLAN_NOTES).size === 0) return shown;
     const plan = PLAN_COLUMNS.map((column) => ({
       ...column,
       render: annotationRender(column.key, cells) ?? column.render,

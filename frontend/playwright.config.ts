@@ -2,7 +2,11 @@ import { defineConfig, devices } from '@playwright/test';
 
 // Browser-Tests auf Tablet-Breite mit Touch, hell und dunkel (Entscheidung 0127).
 // Getestet wird der gebaute Stand über `vite preview`: näher an dem, was ausgeliefert wird.
-const PORT = 4173;
+// Mit `VITE_NUR_LV=1` läuft die öffentliche Ausgabe (Entscheidung neu-oeffentlich-nur-lv): nur
+// `*.oeffentlich.spec.ts`, auf eigenem Port, damit nie ein Server der anderen Ausgabe antwortet.
+const NUR_LV = process.env.VITE_NUR_LV === '1';
+const PORT = NUR_LV ? 4174 : 4173;
+const OEFFENTLICH = '**/*.oeffentlich.spec.ts';
 
 const tablet = {
   ...devices['Desktop Chrome'],
@@ -13,6 +17,7 @@ const tablet = {
 
 export default defineConfig({
   testDir: './e2e',
+  ...(NUR_LV ? { testMatch: OEFFENTLICH } : { testIgnore: OEFFENTLICH }),
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,

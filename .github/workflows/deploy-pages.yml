@@ -4,7 +4,8 @@ name: Deploy to GitHub Pages
 # Baut die App und schreibt das fertige Bundle in den Branch `gh-pages`.
 # GitHub Pages liefert diesen Branch unter der eigenen Domain aus:
 #   https://doc.conocto.app/  (Datei frontend/public/CNAME, Entscheidung „Viewer auf eigener Adresse doc.conocto.app“)
-# Die Startseite conocto.app liegt bei Cloudflare Pages, nicht hier.
+# Öffentliche Ausgabe: nur der LV-Viewer, gebaut mit `VITE_NUR_LV=1` (Entscheidung
+# „Öffentliche Seite nur als LV-Viewer“). Die Arbeitsversion (main → Cloudflare Pages) baut ohne Schalter.
 #
 # Warum über einen Branch und nicht mehr über das Pages-Artefakt?
 # Nur so können die PR-Previews (pr-preview.yml) im selben Pages-Auftritt unter
@@ -61,16 +62,12 @@ jobs:
 
       # Mit eigener Domain liegt die App in der Wurzel, die Base ist "/" (Vite-Standard).
       # frontend/public/CNAME wandert mit nach gh-pages – ohne sie vergisst GitHub die Domain.
+      # Den Viewer legt der Build selbst in die Wurzel und unter doc/ (alte Pfade /doc/#lv=…).
       - name: App bauen
         working-directory: frontend
+        env:
+          VITE_NUR_LV: '1'
         run: npm run build
-
-      # Unter doc.conocto.app ist der Viewer die Wurzel, die Startseite liegt auf conocto.app.
-      # doc/ bleibt zusätzlich da, damit alte Pfade (/doc/#lv=…) weiter gehen. Die Seite
-      # verweist nur auf /assets/…, deshalb passt sie unverändert an beide Stellen.
-      - name: Viewer in die Wurzel
-        working-directory: frontend
-        run: cp dist/doc/index.html dist/index.html
 
       # Der Veröffentlichungsschritt spiegelt frontend/dist nach gh-pages und löscht
       # dort alles, was im Ordner fehlt. Damit die Previews noch offener Pull Requests

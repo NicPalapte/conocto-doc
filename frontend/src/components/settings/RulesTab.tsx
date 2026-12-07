@@ -35,6 +35,7 @@ import {
   type RuleGroup,
 } from '../../lib/rules/rules';
 import { HINT_LABELS } from '../../lib/rules/sentence';
+import { nurLv } from '../../lib/edition';
 import { useRules } from '../../state/rules';
 import { useViewer, useViewerDispatch } from '../../state/viewer';
 import type { LVNode } from '../../types/lvNode';
@@ -52,7 +53,14 @@ const lockedIds: ReadonlySet<string> = new Set(
   GRUNDSTOCK.filter((rule) => rule.status !== 'freigegeben').map((rule) => rule.id),
 );
 
-const GROUPS: readonly RuleGroup[] = ['hervorheben', 'pruefhinweis', 'verknuepfen', 'pdf'];
+// Regeln für PDFs zeigt die öffentliche Ausgabe nicht; sie bleiben gespeichert
+// (neu-oeffentlich-nur-lv).
+const GROUPS: readonly RuleGroup[] = [
+  'hervorheben',
+  'pruefhinweis',
+  'verknuepfen',
+  ...(nurLv() ? [] : ['pdf' as const]),
+];
 
 /** Label neben dem Namen: „gelernt“ (Begriff aus dem Langtext, 0088), „eigene“; Grundstock ohne. */
 function labelOf(rule: Rule, grundstock: boolean): string | null {

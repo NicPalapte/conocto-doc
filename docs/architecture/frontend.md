@@ -22,7 +22,7 @@ TS-App. Beim Port gilt:
 
 ```
 frontend/
-├── index.html
+├── doc/index.html                    # Viewer; der Build legt ihn auch in die Wurzel
 ├── vite.config.ts
 ├── package.json
 ├── tailwind.config.js

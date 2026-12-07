@@ -157,18 +157,23 @@ Details → [docs/scope.md](scope.md) · Umsetzungsplan →
 ## Deployment und Previews (GitHub Pages)
 
 Die App ist ein statisches Bundle. Der Viewer liegt über GitHub Pages unter
-**https://doc.conocto.app/**, die Startseite **https://conocto.app/** aus dem
-Cloudflare-Pages-Projekt der Arbeitsversion (`main`) (DNS bei Cloudflare,
+**https://doc.conocto.app/** (DNS bei Cloudflare,
 [Entscheidung 0082](decisions/0082-eigene-domain.md),
-[0121](decisions/0121-doc-eigene-adresse.md)).
-`conocto.app/doc/` leitet auf doc.conocto.app weiter und nimmt die gespeicherten Daten mit.
+[0121](decisions/0121-doc-eigene-adresse.md)). Eine Startseite gibt es nicht mehr: der Build
+legt den Viewer in die Wurzel und unter `doc/`. `conocto.app` leitet auf doc.conocto.app
+weiter (Cloudflare-Regel, [Anleitung](setup/conocto-app-weiterleitung.md)); `conocto.app/doc/`
+nimmt dabei die gespeicherten Daten mit.
+
+Zwei Ausgaben aus demselben Code (Entscheidung `neu-oeffentlich-nur-lv`): das Release baut mit
+`VITE_NUR_LV=1` und zeigt nur den LV-Viewer. Die Arbeitsversion und `npm run build` ohne
+Schalter zeigen alles. Den Schalter liest nur `frontend/src/lib/edition.ts`.
 
 | Was            | Wann                               | Wo                                                   |
 | -------------- | ---------------------------------- | ---------------------------------------------------- |
-| Stabile Beta   | Release (Tag `v…`) oder manuell    | `https://doc.conocto.app/`                           |
-| Startseite     | Push auf `main` (Cloudflare Pages) | `https://conocto.app/`                               |
+| Stabile Beta   | Release (Tag `v…`) oder manuell    | `https://doc.conocto.app/`, nur LV-Viewer            |
 | Arbeitsversion | Push auf `main` (Cloudflare Pages) | `https://dev.conocto.app/`, per Zero Trust geschützt |
 | Preview je PR  | Kommentar `/preview` im PR         | `https://doc.conocto.app/pr-preview/pr-<nummer>/`    |
+| … öffentlich   | im selben Lauf, mit Schalter       | `…/pr-preview/pr-<nummer>/oeffentlich/`              |
 
 - [`deploy-pages.yml`](../.github/workflows/deploy-pages.yml) baut `frontend/` und schreibt
   das Ergebnis in den Branch `gh-pages` (Wurzelverzeichnis). Manuell auslösbar über

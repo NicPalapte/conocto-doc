@@ -98,6 +98,15 @@ jobs:
         working-directory: frontend
         run: npm run e2e
 
+      # Öffentliche Ausgabe wie auf doc.conocto.app (Entscheidung „Öffentliche Seite nur als LV-Viewer“):
+      # eigener Build mit Schalter, nur *.oeffentlich.spec.ts. Der Build-Schritt oben bleibt
+      # ohne Schalter (Arbeitsversion).
+      - name: E2E öffentliche Ausgabe
+        working-directory: frontend
+        env:
+          VITE_NUR_LV: '1'
+        run: npm run e2e
+
       - name: Bericht bei Fehler
         if: failure()
         uses: actions/upload-artifact@v4

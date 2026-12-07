@@ -7,6 +7,7 @@
 import { DisplayControls, Row } from '../filter/DisplayControls';
 import { SegmentedControl } from '@conocto/design';
 import { SIZE_MODES, type SizeModeId } from '../../lib/graph/sizes';
+import { nurLv } from '../../lib/edition';
 import { useViewer, useViewerDispatch } from '../../state/viewer';
 
 interface GraphControlsProps {
@@ -36,7 +37,7 @@ export function GraphControls({ onFit, onFitSelection, onZoom }: GraphControlsPr
   const dispatch = useViewerDispatch();
   const swallow = (event: { stopPropagation: () => void }): void => event.stopPropagation();
   // Nur mit mindestens einer verknüpften PDF-Stelle (Entscheidung 0097).
-  const docLinks = annotations.documents.marks.some((mark) => mark.links.length > 0);
+  const docLinks = !nurLv() && annotations.documents.marks.some((mark) => mark.links.length > 0);
   const priceless = (lv?.tree.totalPrice ?? 0) === 0;
   const summary = `${layout === 'matrix' ? 'Matrix' : 'nach LV'} · ${
     SIZE_MODES.find((mode) => mode.id === sizeMode)?.label ?? ''

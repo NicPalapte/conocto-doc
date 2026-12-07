@@ -15,6 +15,7 @@ import { readTourSeen, saveTourSeen, type TourSeen } from '../../lib/persist/las
 import { useOptionalDocuments, type DocumentsApi } from '../docs/DocumentsProvider';
 import { PdfInput } from '../docs/PdfInput';
 import { scrollToFirst } from './scrollTarget';
+import { nurLv } from '../../lib/edition';
 import {
   CARD_TARGET,
   chapterStart,
@@ -362,7 +363,8 @@ export function Tour() {
       go(chapterStart('unterlagen'));
       return;
     }
-    if (hasDocs) {
+    // Öffentliche Ausgabe: alle Kapitel ohne PDF am Stück, keine Frage nach Unterlagen.
+    if (hasDocs || nurLv()) {
       setDocsAnswered(true);
       go(0);
     } else {
@@ -441,7 +443,7 @@ export function Tour() {
   if (index === null) {
     if (!offering) return null;
     const from = offerDocs ? chapterStart('unterlagen') : 0;
-    const to = offerDocs || hasDocs ? TOUR_STEPS.length : chapterStart('unterlagen');
+    const to = offerDocs || hasDocs || nurLv() ? TOUR_STEPS.length : chapterStart('unterlagen');
     const minutes = Math.max(1, Math.round((to - from) / 5));
     return (
       <>
@@ -465,9 +467,11 @@ export function Tour() {
           <p className="m-0 font-sans text-[14px] leading-[1.45] text-dim">
             {offerDocs
               ? 'Zwei kurze Kapitel: Unterlagen verknüpfen, kalkulieren und abarbeiten.'
-              : hasDocs
-                ? 'Drei kurze Kapitel: LV lesen, Unterlagen verknüpfen, kalkulieren. Jedes lässt sich überspringen.'
-                : 'Die wichtigsten Griffe im LV. Die Kapitel zu PDFs folgen, sobald du ein PDF lädst.'}
+              : nurLv()
+                ? 'Zwei kurze Kapitel: LV lesen, kalkulieren und abarbeiten. Jedes lässt sich überspringen.'
+                : hasDocs
+                  ? 'Drei kurze Kapitel: LV lesen, Unterlagen verknüpfen, kalkulieren. Jedes lässt sich überspringen.'
+                  : 'Die wichtigsten Griffe im LV. Die Kapitel zu PDFs folgen, sobald du ein PDF lädst.'}
           </p>
           <span className="font-mono text-[11.5px] text-mute">
             {to - from} Schritte · ca. {minutes} {minutes === 1 ? 'Minute' : 'Minuten'}

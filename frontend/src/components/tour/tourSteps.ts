@@ -4,15 +4,21 @@
 // stillschweigend brechen. Fehlt ein Ziel (z. B. „Betonsorten“ ohne Beton, ein PDF-Schritt
 // ohne PDF), überspringt die Tour den Schritt.
 
+import { nurLv } from '../../lib/edition';
 import type { ViewerState } from '../../state/viewer';
 
 export type TourChapter = 'lv' | 'unterlagen' | 'kalkulieren';
 
-export const TOUR_CHAPTERS: readonly { id: TourChapter; title: string }[] = [
+const ALL_CHAPTERS: readonly { id: TourChapter; title: string }[] = [
   { id: 'lv', title: 'LV lesen' },
   { id: 'unterlagen', title: 'Unterlagen verknüpfen' },
   { id: 'kalkulieren', title: 'Kalkulieren und abarbeiten' },
 ];
+
+/** Die öffentliche Ausgabe kennt keine PDFs: ohne Kapitel „Unterlagen“ (neu-oeffentlich-nur-lv). */
+export const TOUR_CHAPTERS = nurLv()
+  ? ALL_CHAPTERS.filter((chapter) => chapter.id !== 'unterlagen')
+  : ALL_CHAPTERS;
 
 export interface TourStep {
   chapter: TourChapter;
@@ -20,6 +26,10 @@ export interface TourStep {
   target: string;
   title: string;
   text: string;
+  /** Text der öffentlichen Ausgabe, wenn `text` PDFs erwähnt. */
+  textNurLv?: string;
+  /** Braucht ein PDF (Messung im Plan): fehlt in der öffentlichen Ausgabe. */
+  needsPdf?: boolean;
   /** Aufforderung, solange `done` noch nicht erfüllt ist. */
   todo?: string;
   /** Erfüllt → die Tour geht von selbst einen Schritt weiter. */
@@ -50,7 +60,7 @@ export const CARD_TARGET = '[data-selection-card]';
 
 const DOC_PAGE = '[data-tour="doc-page"]';
 
-export const TOUR_STEPS: readonly TourStep[] = [
+const ALL_STEPS: readonly TourStep[] = [
   {
     chapter: 'lv',
     target: POINT_TARGET,
@@ -73,6 +83,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
     target: '[data-tour="search"]',
     title: 'Eine Suche für alles',
     text: 'OZ, Kurztext, Langtext und jedes PDF. ▲ ▼ springt von Treffer zu Treffer. Taste /',
+    textNurLv: 'OZ, Kurztext und Langtext. ▲ ▼ springt von Treffer zu Treffer. Taste /',
     prepare: ['closeSelection'],
   },
   {
@@ -89,6 +100,8 @@ export const TOUR_STEPS: readonly TourStep[] = [
     target: '[data-tour="workspace"]',
     title: 'Ansicht',
     text: 'Bereiche wie Überblick, Tabelle und Dokument ein- und ausblenden. Am Kopf ziehen: stapeln oder tauschen. ↗ holt einen Bereich auf einen zweiten Bildschirm.',
+    textNurLv:
+      'Bereiche wie Überblick und Tabelle ein- und ausblenden. Am Kopf ziehen: stapeln oder tauschen. ↗ holt einen Bereich auf einen zweiten Bildschirm.',
   },
   {
     chapter: 'unterlagen',
@@ -150,6 +163,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
     title: 'Im Plan messen',
     text: 'Maßstab übernehmen, Fläche oder Länge abgreifen und an die Position hängen. Das ergibt die VA-Menge mit Herkunft „Plan“.',
     prepare: ['showDocPlan'],
+    needsPdf: true,
   },
   {
     chapter: 'kalkulieren',
@@ -162,6 +176,8 @@ export const TOUR_STEPS: readonly TourStep[] = [
     target: '[data-tour="table"]',
     title: 'Arbeitsliste',
     text: 'Die Tabelle zeigt Fortschritt, VA-Menge und Herkunft. Offen, in Bearbeitung, fertig: direkt in der Zeile ändern.',
+    textNurLv:
+      'Die Tabelle zeigt den Fortschritt. Offen, in Bearbeitung, fertig: direkt in der Zeile ändern.',
     prepare: ['showTable'],
   },
   {
@@ -172,7 +188,13 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
 ];
 
-/** Erster Schritt eines Kapitels. */
+export const TOUR_STEPS: readonly TourStep[] = nurLv()
+  ? ALL_STEPS.filter((step) => step.chapter !== 'unterlagen' && step.needsPdf !== true).map(
+      (step) => (step.textNurLv === undefined ? step : { ...step, text: step.textNurLv }),
+    )
+  : ALL_STEPS;
+
+/** Erster Schritt eines Kapitels; `-1`, wenn diese Ausgabe es nicht hat. */
 export function chapterStart(chapter: TourChapter): number {
   return TOUR_STEPS.findIndex((step) => step.chapter === chapter);
 }
