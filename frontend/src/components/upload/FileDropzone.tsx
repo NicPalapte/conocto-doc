@@ -64,6 +64,7 @@ const ACCEPT = [...GAEB_ENDUNGEN, ...(nurLv() ? [] : ['pdf'])]
   .flatMap((endung) => [`.${endung}`, `.${endung.toUpperCase()}`])
   .join(',');
 const MAX_MB = MAX_FILE_BYTES / (1024 * 1024);
+const ABLAGE_HINWEIS = `x81 – x86 · xml · auch mehrere${nurLv() ? '' : ', gern mit PDF'} · bis ${MAX_MB} MB`;
 const DATEI_BLEIBT =
   'Kein Server, kein Upload, kein Konto. Die zuletzt geöffnete Datei bleibt in diesem ' +
   'Browser gespeichert, bis du sie löschst.';
@@ -189,6 +190,12 @@ export function FileDropzone() {
         const geladen = await loadLvsFromBytes(sources, { onNotice });
         halter.geladen = geladen;
         meldeLadeHinweise(geladen, onNotice);
+        if (pdfs.length < alle.length) {
+          onNotice(
+            `Nicht gelesen: ${alle.map((file) => file.name).join(', ')}. ` +
+              'Erwartet wird eine GAEB-Datei (.x81 bis .x86, .xml).',
+          );
+        }
         handOverDocs(geladen.lv, pdfs);
         return { lv: geladen.lv, sources: geladen.sources };
       });
@@ -363,9 +370,7 @@ export function FileDropzone() {
               >
                 {loading ? 'Wird gelesen…' : 'Datei auswählen'}
               </button>
-              <span className="start-meta">
-                {`x81 – x86 · xml · auch mehrere${nurLv() ? '' : ', gern mit PDF'} · bis ${MAX_MB} MB`}
-              </span>
+              <span className="start-meta">{ABLAGE_HINWEIS}</span>
               <input
                 ref={inputRef}
                 type="file"

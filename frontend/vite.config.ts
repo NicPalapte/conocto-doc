@@ -23,14 +23,22 @@ const CORE = fileURLToPath(new URL('../packages/core', import.meta.url));
 
 /**
  * Der Viewer liegt unter `doc/` und zusätzlich in der Wurzel (Entscheidung
- * neu-oeffentlich-nur-lv): eine Startseite gibt es nicht mehr. Gilt für jeden Build –
- * Arbeitsversion, PR-Vorschau, Release. Die Seite verweist nur auf absolute Pfade
- * (`<base>assets/…`), passt also unverändert an beide Stellen.
+ * neu-oeffentlich-nur-lv), in jedem Build – Arbeitsversion, PR-Vorschau, Release. Die Seite
+ * verweist nur auf absolute Pfade (`<base>assets/…`), passt also unverändert an beide
+ * Stellen. Der Dev-Server leitet die Wurzel auf `doc/` um, damit `/?demo=…` lokal geht.
  */
 function viewerInRoot(): Plugin {
   return {
     name: 'conocto-viewer-in-root',
-    apply: 'build',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const url = req.url ?? '';
+        if (url !== '/' && !url.startsWith('/?')) return next();
+        res.statusCode = 302;
+        res.setHeader('Location', `/doc/${url.slice(1)}`);
+        res.end();
+      });
+    },
     writeBundle(options) {
       const dir = options.dir;
       if (dir === undefined) return;
