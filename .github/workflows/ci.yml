@@ -1,9 +1,24 @@
 name: CI
 
+# Lint, Format, Typecheck, Vitest, Build: bei jedem PR-Push und auf main.
+# Browser-Tests (e2e) kosten die meisten Minuten. Im privaten Repo sind die Minuten begrenzt,
+# deshalb nur, wenn der PR „bereit“ ist oder das Label `e2e` trägt (Entscheidung
+# „Beta über Cloudflare, Repo kann privat werden“).
 on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
+  workflow_dispatch:
+
+# Ein neuer Push bricht den alten Lauf desselben PRs ab. Auf main läuft jeder Lauf zu Ende.
+# „bereit“ und Label haben eigene Gruppen: sie brechen so keinen laufenden Code-Lauf ab.
+concurrency:
+  group: >-
+    ci-${{ github.event.pull_request.number || github.sha }}-${{
+    (github.event.action == 'labeled' || github.event.action == 'ready_for_review')
+    && format('{0}-{1}', github.event.action, github.event.label.name) || 'code' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Die CI liest nur den Code und schreibt nichts zurück – deshalb nur Leserechte.
 # Ohne diesen Block liefe sie mit den Standardrechten des Repos.
@@ -12,6 +27,8 @@ permissions:
 
 jobs:
   frontend:
+    # „bereit“ und ein neues Label ändern den Code nicht: dafür kein zweiter Lauf.
+    if: github.event.action != 'ready_for_review' && github.event.action != 'labeled'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -76,6 +93,13 @@ jobs:
   # Browser-Tests (Playwright) auf Tablet-Breite mit Touch, hell und dunkel
   # (Entscheidung „Browser-Tests mit Playwright“). Bericht nur bei rotem Test als Artefakt.
   e2e:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' && (
+        (github.event.action == 'labeled' && github.event.label.name == 'e2e') ||
+        (github.event.action != 'labeled' && (
+          !github.event.pull_request.draft ||
+          contains(github.event.pull_request.labels.*.name, 'e2e')))))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

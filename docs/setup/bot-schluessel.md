@@ -31,9 +31,10 @@ Gleiche Schritte in **bubbleLV, conocto-bim, conocto-design**, je Repo ein **eig
    - Name: `BOT_SCHLUESSEL`
    - Secret: kompletter Inhalt von `bot_schluessel` (mit den Zeilen `-----BEGIN…` und `-----END…`)
 
-4. **Ausnahme im Ruleset** – Repo → **Settings** → **Rules** → **Rulesets** → Ruleset für
-   `main` öffnen → **Bypass list** → **Add bypass** → **Deploy keys** → Modus **Always allow** →
-   **Save changes**.
+4. **Ausnahme im Ruleset** (entfällt bei privatem Repo: im kostenlosen Konto gibt es dort keine
+   Rulesets, der Schlüssel schreibt ohne Ausnahme) – Repo → **Settings** → **Rules** →
+   **Rulesets** → Ruleset für `main` öffnen → **Bypass list** → **Add bypass** → **Deploy keys**
+   → Modus **Always allow** → **Save changes**.
 
 5. **Dateien löschen:** `bot_schluessel` und `bot_schluessel.pub` auf deinem Rechner löschen.
    Sie werden nicht mehr gebraucht.

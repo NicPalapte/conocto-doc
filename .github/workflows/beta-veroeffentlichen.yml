@@ -1,0 +1,45 @@
+name: Beta veröffentlichen
+
+# Was macht dieser Workflow?
+# Setzt bei jedem Release (Tag `v…`) den Branch `beta` auf genau den Stand dieses Tags.
+# Cloudflare Pages (Projekt `conocto-beta`) baut `beta` mit `VITE_NUR_LV=1` und liefert ihn
+# unter https://doc.conocto.app/ aus. Gebaut wird hier nichts, das kostet kaum Minuten.
+# Von Hand startbar, auch mit einem älteren Tag („Use workflow from“): zurück auf eine frühere Beta.
+# Entscheidung „Beta über Cloudflare, Repo kann privat werden“, Anleitung
+# docs/setup/repo-privat-cloudflare.md. Branch `beta` nie von Hand ändern.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+# Geschrieben wird über den Bot-Schlüssel, das Workflow-Token braucht nur Leserechte.
+permissions:
+  contents: read
+
+concurrency:
+  group: beta
+  cancel-in-progress: false
+
+jobs:
+  beta:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Nur von einem Tag
+        if: github.ref_type != 'tag'
+        run: |
+          echo "::error::Bitte bei „Use workflow from“ einen Tag v… wählen, keinen Branch."
+          exit 1
+
+      # Bot-Schlüssel statt Workflow-Token: das Token darf keine Dateien unter .github/workflows/
+      # ändern, und zwischen zwei Releases ändern sich Workflows oft. Der Deploy-Key darf das.
+      # Einrichtung: docs/setup/bot-schluessel.md.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          ssh-key: ${{ secrets.BOT_SCHLUESSEL }}
+
+      # --force: auch ein älterer Tag darf die Beta wieder setzen (zurückrollen).
+      # Cloudflare hört auf den Push über seine eigene GitHub-App.
+      - name: Branch beta setzen
+        run: git push --force origin "HEAD:refs/heads/beta"

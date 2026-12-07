@@ -2,6 +2,7 @@
 
 - **Status:** akzeptiert
 - **Datum:** 2026-10-10
+- **Teilweise ersetzt durch:** neu-beta-ueber-cloudflare (kein `/preview` mehr, Cloudflare baut jeden Push)
 - **Betrifft:** CI, Deployment
 - **Ersetzt:** [0005 – Preview nur bei Code-Änderungen](0005-preview-nur-bei-code.md)
 

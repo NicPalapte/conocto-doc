@@ -1,5 +1,9 @@
 # Umzug auf doc.conocto.app – einmalige Schritte
 
+> Erledigt (20.11.2026). doc.conocto.app zieht von GitHub Pages zu Cloudflare um:
+> [repo-privat-cloudflare.md](repo-privat-cloudflare.md). Die Schritte unten gelten nur noch als
+> Nachweis.
+
 Ergebnis danach: Der Viewer läuft unter **https://doc.conocto.app/**. Die Startseite bleibt auf
 **https://conocto.app/**. Alte Links auf `conocto.app/doc/` leiten weiter und nehmen die
 gespeicherten Daten mit. Hintergrund: [0121](../decisions/0121-doc-eigene-adresse.md).

@@ -48,14 +48,6 @@ describe('Zählen auf der Live-Seite', () => {
     expect(sentPaths()).toEqual(['tabelle', 'datei-geoeffnet', 'datei-geoeffnet']);
   });
 
-  it('zählt nicht in PR-Vorschauen', async () => {
-    window.history.replaceState(null, '', '/pr-preview/pr-1/');
-    const { countEvent, countPageview } = await loadFresh();
-    countPageview();
-    countEvent('datei-geoeffnet');
-    expect(beacon).not.toHaveBeenCalled();
-  });
-
   it('zählt nicht, solange der Hauptschalter aus ist', async () => {
     vi.stubEnv('VITE_USAGE_COUNT', '');
     const { countEvent, countPageview } = await loadFresh();

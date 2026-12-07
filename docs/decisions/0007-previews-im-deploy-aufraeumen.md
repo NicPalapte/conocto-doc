@@ -2,6 +2,7 @@
 
 - **Status:** akzeptiert
 - **Datum:** 2026-09-11
+- **Teilweise ersetzt durch:** neu-beta-ueber-cloudflare (kein Deploy nach `gh-pages` mehr)
 - **Betrifft:** CI, Deployment
 - **Ergänzt:** [0002 – Preview-App pro Pull Request](0002-pr-preview.md)
 
