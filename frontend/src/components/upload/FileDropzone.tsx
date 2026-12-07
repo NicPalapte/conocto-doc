@@ -64,7 +64,8 @@ const ACCEPT = [...GAEB_ENDUNGEN, ...(nurLv() ? [] : ['pdf'])]
   .flatMap((endung) => [`.${endung}`, `.${endung.toUpperCase()}`])
   .join(',');
 const MAX_MB = MAX_FILE_BYTES / (1024 * 1024);
-const ABLAGE_HINWEIS = `x81 – x86 · xml · auch mehrere${nurLv() ? '' : ', gern mit PDF'} · bis ${MAX_MB} MB`;
+const ABLAGE_HINWEIS =
+  'x81 – x86 · xml · auch mehrere' + (nurLv() ? '' : ', gern mit PDF') + ` · bis ${MAX_MB} MB`;
 const DATEI_BLEIBT =
   'Kein Server, kein Upload, kein Konto. Die zuletzt geöffnete Datei bleibt in diesem ' +
   'Browser gespeichert, bis du sie löschst.';
